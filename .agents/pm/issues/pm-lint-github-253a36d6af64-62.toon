@@ -6,8 +6,23 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-lint#62","github_author:unbraind"
 created_at: "2026-11-05T16:53:32Z"
-updated_at: "2026-11-07T07:13:59.696Z"
+updated_at: "2026-11-29T12:07:09.986Z"
 author: pm-github
+actual_result: Checked 2026-11-29 UTC. The verified npm artifact installs with npm and Bun. The matching tag and GitHub release were absent. Owner recovery is tracked in #114.
+comments[5]{created_at,author,text}:
+  "2026-11-29T11:53:42.570Z",codex-agent,"Reproduced on 2026-11-29 UTC. The exact npm tarball SHA-256 matches the verified workflow handoff. GitHub has no refs/tags/v2026.11.05, the release endpoint returns HTTP 404, and tag-based CHANGELOG.md omits the published version. Checking how to retain the dated delivery evidence across regeneration."
+  "2026-11-29T11:57:40.079Z",codex-agent,"2026-11-29 UTC reconciliation of @unbrained/pm-lint@2026.11.5. Registry integrity sha512-jfkWYjZOZTErMmvqJvd5ZykN1WEWfjTHs2w+c8oyoWmmnkt4GMvvk9Kqn7g9E4KrAeK54v+t9X9nY/1IRUGeNw== matches the downloaded tarball and both verified attestation subjects. Workflow start 75fc0ad3de5cfaf5d67d23bc081ae889b4f97acd. intended tag target 99825c76096b00c7bfda4b1b4111c0a6eb23138f. Attempt 2 published successfully, tag push failed. GitHub release creation, resume_release and verify_bun were skipped. As of this check the exact remote tag is absent and release-by-tag returned HTTP 404. Fresh npm 11.17.0 and Bun 1.3.5 registry installs and runtime imports passed. Owner recovery is tracked in https://github.com/unbraind/pm-lint/issues/114."
+  "2026-11-29T12:00:04.075Z",codex-agent,Four independent revert proofs in a disposable checkout. Regenerating with the base changelog scripts removed the delivery record link. Changing one attested digest failed the registry comparison. Substituting the workflow-start prefix in the owner tag target failed the recovery check. Marking the skipped Bun job as passed failed the consumer evidence check. Each run had exactly 1 failure and 3 passes. Restoring the records returned 4 passes and 0 skips.
+  "2026-11-29T12:05:25.247Z",codex-agent,"Targeted Node suites passed 87/87 with zero skips, including all four release-record checks. The pinned pm linked test passed 1/1. Node and native Bun each returned equivalent JSON and TOON for the verified tracker fields. Typecheck, ESLint, docstrings (121), duplication (0 clone pairs), publish-attestation guard (1/1), and production audit (0 vulnerabilities) passed. Isolated-home strict tracker health passed; the ambient extension version-skew diagnostic also reproduces on the unmodified base and is tracked by pm-lint-managed-extension-health-skew."
+  "2026-11-29T12:07:06.330Z",codex-agent,Packed npm/npx and native Bun/bunx acceptance passed 1/1 with zero skips. The package tarball contains the public changelog link. The historical 2026.11.5 registry artifact was also independently installed and imported by both runtimes. Tag and release recovery remain open in #114.
+files[2]{path,scope}:
+  package.json,project
+  test/npm-release-records.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/npm-release-records.test.ts,project,codex-agent,"2026-11-29T11:59:16.363Z",local_mutation,fix/record-partial-delivery-v2026.11.05
+docs[2]{path,scope}:
+  CHANGELOG.md,project
+  docs/npm-release-records.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-11-05T16:53:32Z"
