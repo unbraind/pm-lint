@@ -51,7 +51,10 @@ test('missing GitHub delivery stages point the owner at the verified tag target'
   const delivery = read(recordPath).split('\n').find(line => line.startsWith('| GitHub delivery |'));
   assert.ok(delivery, 'missing GitHub state');
   assert.ok(delivery.includes('refs/tags/v2026.11.05') && delivery.includes('HTTP 404'));
-  assert.ok(delivery.includes(ownerIssue) && reconciliation().includes(ownerIssue));
+  const markdownTarget = /\[Owner recovery\]\(([^)]+)\)/u.exec(delivery)?.[1];
+  const trackerTarget = /Owner recovery is tracked in (\S+)\.$/u.exec(reconciliation())?.[1];
+  assert.equal(markdownTarget, ownerIssue);
+  assert.equal(trackerTarget, ownerIssue);
   assert.ok(read(recordPath).includes(`git push origin ${releaseCommit}:refs/tags/v2026.11.05`));
 });
 
