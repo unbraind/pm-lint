@@ -1,4 +1,4 @@
-# Changelog
+# Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
 ## 2026.11.28 - 2026-11-28
 
