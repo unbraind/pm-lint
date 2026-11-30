@@ -6,6 +6,10 @@
 
 - Track v2026.11.05 partial delivery after npm publish succeeded but tag push failed ([pm-lint-github-253a36d6af64-62](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-github-253a36d6af64-62.toon))
 
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates
+
 ## 2026.11.28 - 2026-11-28
 
 ### Dependencies
