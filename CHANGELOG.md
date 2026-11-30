@@ -1,6 +1,6 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
-## Unreleased
+## 2026.11.30 - 2026-11-30
 
 ### Fixed
 
@@ -8,7 +8,7 @@
 
 ### Dependencies
 
-- Bump @types/node
+- Bump @types/node from 26.6.6 to 26.6.11 in the dependencies group ([#118](https://github.com/unbraind/pm-lint/pull/118))
 
 ## 2026.11.28 - 2026-11-28
 
