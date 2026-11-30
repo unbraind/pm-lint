@@ -1,5 +1,11 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Fixed
+
+- Track v2026.11.05 partial delivery after npm publish succeeded but tag push failed ([pm-lint-github-253a36d6af64-62](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-github-253a36d6af64-62.toon))
+
 ## 2026.11.28 - 2026-11-28
 
 ### Dependencies
