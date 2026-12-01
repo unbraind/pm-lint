@@ -1,5 +1,11 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Dependencies
+
+- Bump the codeql-action group with 2 updates
+
 ## 2026.11.30 - 2026-11-30
 
 ### Fixed
