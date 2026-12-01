@@ -4,7 +4,8 @@
 
 ### Dependencies
 
-- Bump eslint
+- Bump cross-spawn from 7.0.6 to 7.1.2
+- Bump eslint from 10.15.0 to 10.16.0 in the dependencies group ([#123](https://github.com/unbraind/pm-lint/pull/123))
 
 ## 2026.11.30 - 2026-11-30
 
