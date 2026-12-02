@@ -1,6 +1,6 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
-## Unreleased
+## 2026.12.1 - 2026-12-01
 
 ### Dependencies
 
