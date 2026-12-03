@@ -1,9 +1,10 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
-## Unreleased
+## 2026.12.3 - 2026-12-03
 
 ### Dependencies
 
+- Bump the pm-toolchain group with 3 updates ([#127](https://github.com/unbraind/pm-lint/pull/127))
 - Bump cross-spawn from 7.0.6 to 7.1.2 ([#124](https://github.com/unbraind/pm-lint/pull/124))
 - Bump eslint from 10.15.0 to 10.16.0 in the dependencies group ([#123](https://github.com/unbraind/pm-lint/pull/123))
 
