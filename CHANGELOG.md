@@ -1,5 +1,12 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Dependencies
+
+- Bump the pm-github-workflows group across 1 directory with 2 updates ([#122](https://github.com/unbraind/pm-lint/pull/122))
+- Bump the codeql-action group across 1 directory with 2 updates ([#121](https://github.com/unbraind/pm-lint/pull/121))
+
 ## 2026.12.7 - 2026-12-07
 
 ### Dependencies

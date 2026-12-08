@@ -4,9 +4,17 @@ Project management = context management. Vague work items waste agent time becau
 
 The npm package is `@unbrained/pm-lint`. The pm extension identity, catalog display name and command names remain `pm-lint`: existing `pm lint` commands do not change. The public package homepage remains <https://pm-cli.unbrained.dev/packages/pm-lint>.
 
-This package is unreleased and under local review. Registry commands become available after maintainer-approved publication. Minimum host SDK: `2026.11.2`; Node `>=22.18.0`.
+`@unbrained/pm-lint` is published on npm. On December 8, 2026, the registry's
+`latest` tag pointed to [version 2026.12.7](https://www.npmjs.com/package/@unbrained/pm-lint/v/2026.12.7).
+The registry install examples below use the current `latest` tag.
 
-With a pm host already installed, activate the registry package in your tracker:
+Requirements are the `@unbrained/pm-cli` host SDK `>=2026.11.2` and Node.js
+`>=22.18.0`.
+
+## Install and activate
+
+With a pm host already installed, run these commands from an initialized pm
+project to activate the registry package and lint the tracker:
 
 ```sh
 pm install npm:@unbrained/pm-lint
@@ -40,10 +48,14 @@ This extension exports an SDK and has no standalone executable. `npx @unbrained/
 
 ```sh
 npx --package @unbrained/pm-cli pm package install npm:@unbrained/pm-lint
+npx --package @unbrained/pm-cli pm lint
+
 bunx --bun --package @unbrained/pm-cli pm package install npm:@unbrained/pm-lint
+bunx --bun --package @unbrained/pm-cli pm lint
 ```
 
-For review before publication, build a tarball in the package checkout:
+To test a local build instead of the published package, build a tarball in the
+package checkout:
 
 ```sh
 npm ci
@@ -54,7 +66,7 @@ npm pack
 In a fresh directory outside any Git repository, install the host and initialize a tracker, then install the packed artifact (copy it into that directory first):
 
 ```sh
-npm install @unbrained/pm-cli@2026.11.4
+npm install @unbrained/pm-cli
 npx pm init lint-consumer --defaults --agent-guidance skip
 npx pm install ./*.tgz
 npx pm lint --json
@@ -142,31 +154,15 @@ checkpoint storage. The optional `filesystemLintSource` / `lintIncrementalFile`
 adapter implements the CLI's local cache. See the [SDK example](docs/incremental-example.md)
 and [measured validation](docs/incremental-validation.md).
 
-## Install and release approval
+## Release approval
 
-The first npm release is pending the maintainer's interactive bootstrap. After
-that first publish, the maintainer configures npm trusted publishing for
-`release.yml` and sets the repository variable `PM_RELEASE_APPROVED` to `true`.
-The daily workflow and manual dispatch both require this variable and `main`.
-Publishing uses OIDC with provenance; no stored npm token is needed.
-
-Once published, install the package and compatible pm host, then activate the
-extension in an initialized pm project:
-
-```sh
-npm install @unbrained/pm-lint @unbrained/pm-cli
-npx --no-install pm package install ./node_modules/@unbrained/pm-lint
-
-bun add @unbrained/pm-lint @unbrained/pm-cli
-bunx --bun --no-install pm package install ./node_modules/@unbrained/pm-lint
-
-pm package install npm:@unbrained/pm-lint
-pm lint --help
-```
-
-The package exports its SDK through `main` and `types` and registers commands
-with pm. It has no standalone `bin`: use `npx pm` or `bunx --bun pm` through
-the installed host. npm/Bun dependency installation alone does not activate it.
+Scheduled releases and manual dispatch of `release.yml` require
+`PM_RELEASE_APPROVED=true` on the canonical repository's `main` branch. The
+workflow publishes with npm trusted publishing (OIDC) and provenance, without
+a stored npm token. This approval variable does not gate local npm publication,
+which requires maintainer authentication and prepublish checks. See
+[npm release records](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md) for registry releases outside
+the Git tag history.
 
 ## Evidence-backed baselines
 
@@ -314,7 +310,7 @@ A tracker quality gate can start with errors and progressively adopt warnings:
 - run: pm lint --fail-on error --json
 ```
 
-Run the host in a workspace where the package is activated. The package's own `release:check` covers identity/privacy, TypeScript, ESLint, jscpd, docstrings, all authored source coverage, production audit, package contents, changelog, release attestation and packed npm/native-Bun consumers. Scheduled and manual GitHub releases require `PM_RELEASE_APPROVED=true` on the canonical repository's main branch. Local npm publication remains a maintainer-authenticated action with prepublish checks.
+Run the host in a workspace where the package is activated. The package's own `release:check` covers identity/privacy, TypeScript, ESLint, jscpd, docstrings, all authored source coverage, production audit, package contents, changelog, release attestation and packed npm/native-Bun consumers.
 
 Dogfood receipts, heuristic tuning decisions, coverage and behavioural revert proofs are recorded in the package tracker. The aggregate before/after corpus comparison and hand-checked PML003 sample are in [the dogfood report](docs/dogfood-round.md). Public evidence contains only aggregate counts and generic verdicts; raw titles, criteria and tracker configuration stay out of the repository.
 
@@ -458,10 +454,6 @@ attested. See [the SDK example](docs/repair-preview-example.md) and
 
 Every workflow job granted write permissions, including CodeQL, Dependabot and
 reusable workflow calls, requires the exact repository `unbraind/pm-lint`.
-The approval variable controls GitHub releases; it does not impose a local npm
-publishing hold. Maintainers run the prepublish checks and authenticate with npm
-for local publication. The first local publish uses `--provenance=false`; daily
-GitHub OIDC releases keep provenance enabled.
 
 Changelog generation explicitly includes empty daily release windows. When a
 daily version tag has no qualifying tracker changes, its section says
