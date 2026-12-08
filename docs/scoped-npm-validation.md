@@ -30,7 +30,7 @@ The Bun consumer ran the same arguments through `bunx --bun --no-install pm`. In
 
 Native `bun pm pack --ignore-scripts --destination "$PROOF" --quiet` also exited 0 and produced `unbrained-pm-lint-2026.10.13.tgz` with 69 files, npm name `@unbrained/pm-lint` and manifest name `pm-lint`.
 
-The pinned host requires `npm:@unbrained/pm-lint` for registry resolution. In the npm consumer, `npx --no-install pm install @unbrained/pm-lint --dry-run --json` exited 3 with `local_source_not_found_bare_name` and recommended `pm package install npm:@unbrained/pm-lint`. The extension has no standalone executable, so direct `npx @unbrained/pm-lint` and `bunx @unbrained/pm-lint` are not runnable commands. Registry publication is outside this validation; all executable install proofs use the packed bytes.
+The host tested here required `npm:@unbrained/pm-lint` for registry resolution. In the npm consumer, `npx --no-install pm install @unbrained/pm-lint --dry-run --json` exited 3 with `local_source_not_found_bare_name` and recommended `pm package install npm:@unbrained/pm-lint`. The extension has no standalone executable, so direct `npx @unbrained/pm-lint` and `bunx @unbrained/pm-lint` are not runnable commands. These historical install checks used locally packed bytes. See the [README](../README.md#install-and-activate) for registry installation.
 
 ## Regression proof
 
@@ -42,4 +42,4 @@ The pinned host requires `npm:@unbrained/pm-lint` for registry resolution. In th
 
 Both `npm run release:check` and `bun run release:check` pass with isolated home and Git configuration: each reports 123/123 suite tests and 1/1 packed acceptance test, zero failures and zero skips. Each coverage evaluation reconciles all 24 intended source files at 100% statements, branches, functions and lines. Thresholds are unchanged. Duplication is 0%, all 91 declarations are documented, and the production dependency audit reports zero vulnerabilities. Identity, typecheck, lint, pack dry-run, changelog consistency and publish-attestation checks pass. Isolated `pm health --strict-exit --require-merge-drivers` passes. The changed-file privacy scan reports zero matches.
 
-This branch is independent of open PR #26. Its release approval changes are not included. The overlapping metadata and README sections must retain this scoped npm name and the unscoped catalog homepage; the homepage assertion in that PR must use the explicit catalog URL rather than deriving it from the scoped npm name. No package was published or PR merged.
+The scoped-name validation was separate from the release approval changes in PR #26. The npm name is scoped, while the catalog homepage retains its unscoped URL. See [npm release records](npm-release-records.md) for the later registry delivery.

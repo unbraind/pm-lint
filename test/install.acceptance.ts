@@ -134,6 +134,12 @@ test('packed npm/npx and native Bun/bunx consumers lint a real tracker through t
   for (const file of files) assert.ok(file.startsWith('dist/') || ['package.json', 'manifest.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'examples/authoring-rules.json', 'examples/conflicting-rules.json', 'docs/conflicting-rule-packs.md', 'docs/portable-rule-packs-validation.md', 'docs/repair-preview-example.md', 'docs/repair-preview-validation.md', 'docs/incremental-example.md', 'docs/incremental-validation.md'].includes(file), `unexpected packed file: ${file}`);
   assert.ok(files.includes('examples/authoring-rules.json'));
   const tarball = join(scratch, manifest[0].filename);
+  const readme = command(scratch, 'tar', ['-xOzf', tarball, 'package/README.md'], scratch);
+  const extension = JSON.parse(command(scratch, 'tar', ['-xOzf', tarball, 'package/manifest.json'], scratch)) as { pm_min_version: string };
+  assert.doesNotMatch(readme, /this package is unreleased|not (?:yet )?published|first (?:npm )?release is pending|once published|registry commands become available after/iu, 'packed README must not describe a pending first release');
+  assert.ok(readme.includes(`\`${manifest[0].name}\` is published on npm`), 'packed README identifies the published npm package');
+  assert.ok(readme.includes(`pm package install npm:${manifest[0].name}`), 'packed README documents registry activation with the npm: prefix');
+  assert.ok(readme.includes(`\`>=${extension.pm_min_version}\``), 'packed README documents the manifest host minimum');
   const sdk = JSON.parse(await importManifest(root)) as { devDependencies: Record<string, string> };
   for (const runtime of ['npm', 'bun']) {
     const cwd = join(scratch, runtime);
