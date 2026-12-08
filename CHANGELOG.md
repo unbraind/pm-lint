@@ -1,9 +1,15 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
-## Unreleased
+## 2026.12.8 - 2026-12-08
+
+### Fixed
+
+- Published PM Lint README still says the package is unreleased ([pm-lint-github-253a36d6af64-120](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-github-253a36d6af64-120.toon))
 
 ### Dependencies
 
+- Bump @unbrained/pm-cli ([#139](https://github.com/unbraind/pm-lint/pull/139))
+- Bump actions/setup-node from 7.1.0 to 7.2.0 ([#138](https://github.com/unbraind/pm-lint/pull/138))
 - Bump the pm-github-workflows group across 1 directory with 2 updates ([#122](https://github.com/unbraind/pm-lint/pull/122))
 - Bump the codeql-action group across 1 directory with 2 updates ([#121](https://github.com/unbraind/pm-lint/pull/121))
 
