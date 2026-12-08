@@ -1,13 +1,15 @@
 id: pm-lint-github-253a36d6af64-120
 title: Published PM Lint README still says the package is unreleased
-description: "GH issue #120: https://github.com/unbraind/pm-lint/issues/120 · author @unbraind · created 2026-11-30T15:49:34Z · updated 2026-11-30T19:19:31Z"
+description: "GH issue #120: https://github.com/unbraind/pm-lint/issues/120 · author @unbraind · state reason completed · created 2026-11-30T15:49:34Z · updated 2026-12-08T09:23:55Z"
 type: Issue
 pm_format_version: 2
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-lint#120","github_author:unbraind"
 created_at: "2026-11-30T15:49:34Z"
-updated_at: "2026-12-08T09:05:50.578Z"
+updated_at: "2026-12-08T11:53:34.078Z"
+closed_at: "2026-12-08T09:23:55Z"
+completed_at: "2026-12-08T09:23:55Z"
 author: pm-github
 comments[3]{created_at,author,text}:
   "2026-12-08T08:55:53.097Z",codex-sol,"npm view confirms @unbrained/pm-lint 2026.12.7 is tagged latest on December 8, 2026. The extension manifest enforces pm_min_version 2026.11.2, matching the npm peer dependency. Update registry and activation guidance, keep release history intact, and guard against stale wording in the packed README."
@@ -60,14 +62,15 @@ tests[5]:
 docs[2]{path,scope}:
   docs/scoped-npm-validation.md,project
   README.md,project
-github_close_reason: ""
-github_closed_at: ""
+close_reason: "Closed on GitHub as completed on 2026-12-08T09:23:55Z; closing PR https://github.com/unbraind/pm-lint/pull/136 (\"Document published pm-lint installs\")"
+github_close_reason: "Closed on GitHub as completed on 2026-12-08T09:23:55Z; closing PR https://github.com/unbraind/pm-lint/pull/136 (\"Document published pm-lint installs\")"
+github_closed_at: "2026-12-08T09:23:55Z"
 github_created_at: "2026-11-30T15:49:34Z"
 github_link_only: false
 github_number: 120
 github_release: ""
-github_state: open
-github_state_reason: unspecified
-github_updated_at: "2026-11-30T19:19:31Z"
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-12-08T09:23:55Z"
 github_url: "https://github.com/unbraind/pm-lint/issues/120"
 body: "## Verified behavior\n\nAt the time of checking, the [official npm latest record](https://registry.npmjs.org/@unbrained%2Fpm-lint/latest) returned `@unbrained/pm-lint@2026.11.28`. I downloaded the tarball identified by that record, verified its SHA-512 against `dist.integrity`, and read `package/README.md` without executing it. Line 7 still calls the package unreleased and says registry commands become available only after publication, even though npm already serves this artifact.\n\nThe same wording remains in the [README on exact main](https://github.com/unbraind/pm-lint/blob/aca82a01f237b33275f271f683deaecdf63fcdfc/README.md#L7) after [release metadata PR #119](https://github.com/unbraind/pm-lint/pull/119). The .30 package was not the npm latest at the check, so this report does not assert that version shipped. The existing review discussion on #119 identified the wording before merge; this adds evidence from the live registry artifact.\n\n## Expected behavior\n\nThe README should state how to install the available version without implying it has not shipped. Preserve the real host/Node requirements, the `npm:` prefix for PM activation, and any separately documented release-history exceptions. This is documentation drift, not evidence that installation itself fails.\n\n## Acceptance\n\n- Repository and packed npm README no longer describe the published package as unreleased.\n- Packed README names the correct scoped npm package and documented PM activation command.\n- Add or extend a packed README check to catch stale unpublished-only wording on future published candidates.\n\n---\n\n### GitHub comments (1)\n\n> **@unbraind** (2026-11-30T19:19:31Z)\n>\n> The same wording is now verified in the official published [`@unbrained/pm-lint@2026.11.30` artifact](https://registry.npmjs.org/@unbrained%2fpm-lint/2026.11.30), not just on the release commit. The npm tarball's SHA-512 matches the registry integrity (`sha512-w27U4z/irJjL5pOpZwCEc1AIXMduiXdzyxkTKbNQvOTtFmk9y6KgluV2WEP9PiJMWwXuaklCbYrrLp/QzfkiBQ==`). `package/README.md:7` still calls the package unreleased and says registry commands aren't available until publication. The existing fix and packaged README check proposed above should cover this version too."
