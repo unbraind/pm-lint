@@ -1,5 +1,11 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## 2026.12.10 - 2026-12-10
+
+### Dependencies
+
+- Bump @unbrained/pm-cli ([#144](https://github.com/unbraind/pm-lint/pull/144))
+
 ## 2026.12.9 - 2026-12-09
 
 ### Dependencies
