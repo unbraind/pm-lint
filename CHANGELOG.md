@@ -1,5 +1,11 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([pm-lint-0hhn](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/tasks/pm-lint-0hhn.toon))
+
 ## 2026.12.11 - 2026-12-11
 
 ### Dependencies
