@@ -1,5 +1,12 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## 2026.12.14 - 2026-12-14
+
+### Dependencies
+
+- Bump the pm-toolchain group across 1 directory with 3 updates ([#152](https://github.com/unbraind/pm-lint/pull/152))
+- Bump @types/node ([#153](https://github.com/unbraind/pm-lint/pull/153))
+
 ## 2026.12.12 - 2026-12-12
 
 ### Security
