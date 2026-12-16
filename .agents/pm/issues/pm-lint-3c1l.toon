@@ -1,0 +1,12 @@
+id: pm-lint-3c1l
+title: Track first-render duplication when restoring a published closure
+description: pm-changelog 2026.12.16 can temporarily re-emit the published pm-lint issue 101 closure on the first regeneration from the shortened file. Upstream issue 535 tracks using the selected published blocks for late-closure detection. The pm-lint repair commits the stable file.
+type: Issue
+status: open
+priority: 2
+tags[1]: "gh:unbraind/pm-changelog#535"
+created_at: "2026-12-16T03:08:20.054Z"
+updated_at: "2026-12-16T03:08:20.054Z"
+author: codex-agent
+github_url: "https://github.com/unbraind/pm-changelog/issues/535"
+body: ""
