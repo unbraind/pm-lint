@@ -1,15 +1,16 @@
 id: pm-lint-github-253a36d6af64-160
 title: Preserve published changelog entries before releasing 2026.12.16
-description: "GH issue #160: https://github.com/unbraind/pm-lint/issues/160 · author @unbraind · created 2026-12-16T00:32:42Z · updated 2026-12-16T00:32:57Z"
+description: "GH issue #160: https://github.com/unbraind/pm-lint/issues/160 · author @unbraind · state reason completed · created 2026-12-16T00:32:42Z · updated 2026-12-16T03:28:49Z"
 type: Issue
 status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-lint#160","github_author:unbraind"
 created_at: "2026-12-16T00:32:42Z"
-updated_at: "2026-12-16T03:45:42.247Z"
-closed_at: "2026-12-16T03:45:42.236Z"
-completed_at: "2026-12-16T03:45:42.236Z"
+updated_at: "2026-12-17T07:24:31.063Z"
+closed_at: "2026-12-16T03:28:49Z"
+completed_at: "2026-12-16T03:28:49Z"
 author: pm-github
+release: v2026.12.16
 resolution: Implemented and merged in #161 (5b7670a).
 expected_result: The change described by this item is on main.
 actual_result: "Merged in #161 as 5b7670a; checks successful at head 8fc142f: CodeQL, codeql, test (22), test (26)."
@@ -28,15 +29,15 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   node --test --test-concurrency=2 test/published-changelog.test.ts,project,codex-agent,"2026-12-16T03:09:34.023Z",local_mutation,fix/restore-published-changelog-1216
 docs[1]{path,scope}:
   CHANGELOG.md,project
-close_reason: "Delivered by #161 \"Restore published changelog entries before 2026.12.16\" (merged as 5b7670a). Checks successful at the PR head 8fc142f: CodeQL, codeql, test (22), test (26)."
-github_close_reason: ""
-github_closed_at: ""
+close_reason: "Closed on GitHub as completed on 2026-12-16T03:28:49Z; closing PR https://github.com/unbraind/pm-lint/pull/161 (\"Restore published changelog entries before 2026.12.16\")"
+github_close_reason: "Closed on GitHub as completed on 2026-12-16T03:28:49Z; closing PR https://github.com/unbraind/pm-lint/pull/161 (\"Restore published changelog entries before 2026.12.16\")"
+github_closed_at: "2026-12-16T03:28:49Z"
 github_created_at: "2026-12-16T00:32:42Z"
 github_link_only: false
 github_number: 160
-github_release: ""
-github_state: open
-github_state_reason: unspecified
-github_updated_at: "2026-12-16T00:32:57Z"
+github_release: v2026.12.16
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-12-16T03:28:49Z"
 github_url: "https://github.com/unbraind/pm-lint/issues/160"
-body: "[Release candidate #159](https://github.com/unbraind/pm-lint/pull/159) at `8d324e723701952a4d48f7e40ae0b89655f589dc` passes [hosted CI](https://github.com/unbraind/pm-lint/actions/runs/49676939125) but would carry forward missing published changelog entries. The baseline is the integrity-verified npm `@unbrained/pm-lint@2026.12.14` archive, whose `package/CHANGELOG.md` is byte-identical to [v2026.12.14](https://github.com/unbraind/pm-lint/blob/v2026.12.14/CHANGELOG.md).\n\nRead-only comparison: compare the baseline file with `CHANGELOG.md` at the candidate SHA and at its base `5b46842c3d12a42126f5d8aa71fd6f68abd6e51c`. Six existing release sections differ (2026.11.24, 2026.11.17, 2026.11.12, 2026.11.06, 2026.10.29, 2026.10.28, using normalized version notation). Comparing exact bullet-line multiplicities across the whole file finds 37 missing published bullets, so these are not all relocations. Examples include the [eslint #96](https://github.com/unbraind/pm-lint/pull/96) dependency entry and the `pm-lint-4tem` daily-publication fix. At least one other historical closure is moved to the new heading. The older sections were already shortened at the candidate base; #159 did not introduce that loss but would publish it. npm still reported 2026.12.14 when checked. No generator root cause or runtime regression is asserted.\n\nExpected: preserve published entries except explicit, tag-proven relocations/corrections. Before publication, restore missing entries or document a verified disposition for each; compare the regenerated and packed changelogs against the existing artifact, account for moved references, run the downstream changelog check, and verify a second regeneration is unchanged. Upstream rollout context: https://github.com/unbraind/pm-changelog/issues/522."
+body: "[Release candidate #159](https://github.com/unbraind/pm-lint/pull/159) at `8d324e723701952a4d48f7e40ae0b89655f589dc` passes [hosted CI](https://github.com/unbraind/pm-lint/actions/runs/49676939125) but would carry forward missing published changelog entries. The baseline is the integrity-verified npm `@unbrained/pm-lint@2026.12.14` archive, whose `package/CHANGELOG.md` is byte-identical to [v2026.12.14](https://github.com/unbraind/pm-lint/blob/v2026.12.14/CHANGELOG.md).\n\nRead-only comparison: compare the baseline file with `CHANGELOG.md` at the candidate SHA and at its base `5b46842c3d12a42126f5d8aa71fd6f68abd6e51c`. Six existing release sections differ (2026.11.24, 2026.11.17, 2026.11.12, 2026.11.06, 2026.10.29, 2026.10.28, using normalized version notation). Comparing exact bullet-line multiplicities across the whole file finds 37 missing published bullets, so these are not all relocations. Examples include the [eslint #96](https://github.com/unbraind/pm-lint/pull/96) dependency entry and the `pm-lint-4tem` daily-publication fix. At least one other historical closure is moved to the new heading. The older sections were already shortened at the candidate base; #159 did not introduce that loss but would publish it. npm still reported 2026.12.14 when checked. No generator root cause or runtime regression is asserted.\n\nExpected: preserve published entries except explicit, tag-proven relocations/corrections. Before publication, restore missing entries or document a verified disposition for each; compare the regenerated and packed changelogs against the existing artifact, account for moved references, run the downstream changelog check, and verify a second regeneration is unchanged. Upstream rollout context: https://github.com/unbraind/pm-changelog/issues/522.\n\n---\n\n### GitHub comments (1)\n\n> **@coderabbitai[bot]** (2026-12-16T00:32:57Z)\n>\n> <!-- coderabbit-ai-generated:v1 -->\n> \n> <!-- This is an auto-generated issue plan by CodeRabbit -->\n> <details>\n> <summary>🔗 Related PRs</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> unbraind/pm-lint#102 - Adopt pm-cli 2026.11.23: preserve incremental refusals and witness compatibility [merged]\n> </dd>\n> </dl>\n> </details>\n> \n> ---\n> <details>\n> <summary>📝 Issue Planner</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> <sub>Check the box below or use the `@coderabbitai plan` command to generate an implementation plan and prompts that you can use with your favorite coding assistant.</sub>\n> \n> - [ ] <!-- {\"checkboxId\":\"8d4f2b9c-3e1a-4f7c-a9b2-d5e8f1c4a7b9\"} --> Create Plan\n> </dd>\n> </dl>\n> </details>\n> \n> \n> ---\n> <details>\n> <summary> 🧪 Issue enrichment is currently in open beta.</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> \n> You can configure auto-planning by selecting labels in the issue_enrichment configuration.\n> \n> To disable automatic issue enrichment, add the following to your `.coderabbit.yaml`:\n> ```yaml\n> issue_enrichment:\n>   auto_enrich:\n>     enabled: false\n> ```\n> </dd>\n> </dl>\n> </details>\n> \n> 💬 Have feedback or questions? Drop into our [discord](https://discord.gg/coderabbit)!"
