@@ -1,10 +1,18 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
-## Unreleased
+## 2026.12.17 - 2026-12-17
 
 ### Fixed
 
 - Preserve published changelog entries before releasing 2026.12.16 ([pm-lint-github-253a36d6af64-160](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-github-253a36d6af64-160.toon))
+
+### Closed
+
+- Closed: Daily gated issue sync is failing ([pm-lint-github-253a36d6af64-163](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-github-253a36d6af64-163.toon))
+
+### Dependencies
+
+- Bump pm-ops ([#164](https://github.com/unbraind/pm-lint/pull/164))
 
 ## 2026.12.16 - 2026-12-16
 
