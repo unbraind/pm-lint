@@ -19,6 +19,22 @@ function sections(markdown: Buffer): Map<string, Buffer> {
   ]));
 }
 
+/** Find the newest release tag, whose changelog holds the newest published copy of every section. */
+function newestReleaseTag(): string {
+  const releases = git('tag', '--list')
+    .toString('latin1')
+    .trim()
+    .split('\n')
+    .flatMap((name) => {
+      const match = /^v(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(name);
+      return match ? [{ name, key: `${match[1]}.${match[2].padStart(2, '0')}.${match[3].padStart(2, '0')}` }] : [];
+    })
+    .sort((a, b) => a.key.localeCompare(b.key));
+  const newest = releases.at(-1);
+  assert.ok(newest, 'missing release tags');
+  return newest.name;
+}
+
 const baseline = sections(git('show', `${baselineTag}:CHANGELOG.md`));
 const changelog = readFileSync(new URL('CHANGELOG.md', root));
 const current = sections(changelog);
@@ -42,12 +58,15 @@ for (const [version, shipped] of baseline) {
   });
 }
 
-test('every later-tag correction has an explicit source and accounts for displaced entries', () => {
-  const overrides = pkg.pmChangelog?.publishedSectionOverrides;
-  assert.ok(overrides, 'missing publication overrides');
-  assert.deepEqual(Object.keys(overrides).sort(), exceptions.sort());
+test('every later-tag correction is the newest published copy without an override', () => {
+  assert.equal(pkg.pmChangelog?.publishedSectionOverrides, undefined, 'no published section overrides may remain');
+  const newest = sections(git('show', `${newestReleaseTag()}:CHANGELOG.md`));
   for (const version of exceptions) {
-    assert.deepEqual(overrides[version], { tag: baselineTag, relocateDisplacedEntries: {} }, version);
+    const shipped = baseline.get(version);
+    assert.ok(
+      shipped !== undefined && newest.get(version)?.equals(shipped) === true,
+      `newest published copy of ${version} differs from the shipped copy`,
+    );
   }
 });
 
