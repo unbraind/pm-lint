@@ -2,13 +2,11 @@ id: pm-lint-github-253a36d6af64-169
 title: Remove nine redundant published section overrides so the changelog check passes on current pm-changelog
 description: "GH issue #169: https://github.com/unbraind/pm-lint/issues/169 · author @unbraind · created 2026-12-18T10:49:06Z · updated 2026-12-18T10:49:06Z"
 type: Issue
-status: in_progress
+status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-lint#169","github_author:unbraind"
 created_at: "2026-12-18T10:49:06Z"
-updated_at: "2026-12-19T07:12:02.404Z"
-assignee: pi-glm
-claim_principal: pi-glm
+updated_at: "2026-12-19T07:12:35.508Z"
 author: pm-github
 comments[3]{created_at,author,text}:
   "2026-12-19T07:06:56.590Z",pi-glm,"Refusals with pm-changelog 2026.12.18 pinned (pin raised from 2026.12.16), overrides still present. Both `npm run changelog:full -- --check` and `npm run changelog:check` print, for each of 2026.11.24, 2026.11.17, 2026.11.12, 2026.11.6, 2026.11.4, 2026.11.3, 2026.10.31, 2026.10.29, 2026.10.28: 'Redundant published section override for <version>: the newest published copy equals v2026.12.14. Remove the entry from pmChangelog.publishedSectionOverrides.' Followed by: 'Drift classification: pending_only. Only Unreleased differs.' and 'Remedy: No change is required. The check already passes.' Both checks exit 0 today (Unreleased-only drift is tolerated), but every regeneration run refuses the nine overrides, so the entries must go. No --include-empty or other flag was flagged."
