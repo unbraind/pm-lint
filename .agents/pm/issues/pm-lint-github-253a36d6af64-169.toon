@@ -2,12 +2,17 @@ id: pm-lint-github-253a36d6af64-169
 title: Remove nine redundant published section overrides so the changelog check passes on current pm-changelog
 description: "GH issue #169: https://github.com/unbraind/pm-lint/issues/169 · author @unbraind · created 2026-12-18T10:49:06Z · updated 2026-12-18T10:49:06Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-lint#169","github_author:unbraind"
 created_at: "2026-12-18T10:49:06Z"
-updated_at: "2026-12-19T07:12:35.508Z"
+updated_at: "2026-12-19T08:09:33.978Z"
+closed_at: "2026-12-19T08:09:33.963Z"
+completed_at: "2026-12-19T08:05:31.000Z"
 author: pm-github
+resolution: Implemented and merged in #173 (3b6cfbc).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #173 as 3b6cfbc; checks successful at head 183b38c: CodeQL, codeql, test (22), test (26)."
 comments[3]{created_at,author,text}:
   "2026-12-19T07:06:56.590Z",pi-glm,"Refusals with pm-changelog 2026.12.18 pinned (pin raised from 2026.12.16), overrides still present. Both `npm run changelog:full -- --check` and `npm run changelog:check` print, for each of 2026.11.24, 2026.11.17, 2026.11.12, 2026.11.6, 2026.11.4, 2026.11.3, 2026.10.31, 2026.10.29, 2026.10.28: 'Redundant published section override for <version>: the newest published copy equals v2026.12.14. Remove the entry from pmChangelog.publishedSectionOverrides.' Followed by: 'Drift classification: pending_only. Only Unreleased differs.' and 'Remedy: No change is required. The check already passes.' Both checks exit 0 today (Unreleased-only drift is tolerated), but every regeneration run refuses the nine overrides, so the entries must go. No --include-empty or other flag was flagged."
   "2026-12-19T07:09:45.203Z",pi-glm,"Removal done: the nine redundant publishedSectionOverrides entries (2026.11.24, 2026.11.17, 2026.11.12, 2026.11.6, 2026.11.4, 2026.11.3, 2026.10.31, 2026.10.29, 2026.10.28, each tag v2026.12.14 with empty relocateDisplacedEntries) are all reported redundant by the generator, so the whole pmChangelog block is removed from package.json. No other flag was flagged; --include-empty stays. Pin raised pm-changelog 2026.12.16 -> 2026.12.18 (devDependencies, exact), lockfile matched, no other dependency touched. Revert proofs (disposable copies of the two files, restored after): (1) restoring package.json with the nine overrides while keeping the updated test fails 'no published section overrides may remain' (exit 1); (2) keeping the new package.json while restoring the old test fails 'missing publication overrides' (exit 1); fixed state passes 29/29."
@@ -17,6 +22,7 @@ tests[4]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "npm run changelog:full -- --check",project,pi-glm,"2026-12-19T07:10:41.170Z",local_mutation,fix/redundant-section-overrides-1219
   "npm run changelog:check",project,pi-glm,"2026-12-19T07:10:43.119Z",local_mutation,fix/redundant-section-overrides-1219
   "npm run typecheck && npm run lint && npm run build && npm run docstring && npm run duplication && npm run identity:check && npm run verify:release-publish-attestation",project,pi-glm,"2026-12-19T07:10:45.139Z",local_mutation,fix/redundant-section-overrides-1219
+close_reason: "Delivered by #173 \"Remove nine redundant published section overrides and raise pm-changelog to 2026.12.18\" (merged as 3b6cfbc). Checks successful at the PR head 183b38c: CodeQL, codeql, test (22), test (26)."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-18T10:49:06Z"

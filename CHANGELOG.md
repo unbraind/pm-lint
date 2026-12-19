@@ -1,5 +1,15 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Fixed
+
+- Remove nine redundant published section overrides so the changelog check passes on current pm-changelog ([pm-lint-github-253a36d6af64-169](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-github-253a36d6af64-169.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#171](https://github.com/unbraind/pm-lint/pull/171))
+
 ## 2026.12.18 - 2026-12-18
 
 ### Dependencies
