@@ -34,7 +34,10 @@ The host tested here required `npm:@unbrained/pm-lint` for registry resolution. 
 
 ## Regression proof
 
-`node --test test/package-metadata.test.ts` passes 2/2. Independently restoring the original `package.json` or the original registry Bun package name in `.github/workflows/release.yml` produces one failure in the corresponding test. Restoring the intended changes returns 2/2. The linked pm test also passes 2/2. `npm run typecheck` and `npm run lint` pass.
+`node --test test/package-metadata.test.ts` checks the scoped npm coordinate
+and package-owned changelog hooks. The shared release workflow takes the npm
+name from release metadata, uses it for registry queries and Bun installation,
+and verifies the installed package and PM activation. See the [release caller](../.github/workflows/release.yml).
 
 `test/install.acceptance.ts` checks the tarball name, installed scoped npm identity, unchanged activated manifest identity, real lint findings, all SDK import examples, baselines, witnesses, portable rule packs and repair previews through npm/npx and native Bun/bunx.
 

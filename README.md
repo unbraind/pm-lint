@@ -156,11 +156,16 @@ and [measured validation](docs/incremental-validation.md).
 
 ## Release approval
 
-Scheduled releases and manual dispatch of `release.yml` require
-`PM_RELEASE_APPROVED=true` on the canonical repository's `main` branch. The
-workflow publishes with npm trusted publishing (OIDC) and provenance, without
-a stored npm token. This approval variable does not gate local npm publication,
-which requires maintainer authentication and prepublish checks. See
+The [daily release caller](.github/workflows/release.yml) uses the pinned
+pm-ops workflow to prepare releases on `main` at 03:23 UTC and reconcile
+pending releases hourly at minute 41. Manual dispatch from `main` can also
+request retirement of an owned, unpublished release candidate. The canonical
+repository and `PM_RELEASE_APPROVED=true` are required for preparation and
+automated release-tag continuation.
+
+The shared workflow uses npm trusted publishing (OIDC) and provenance for
+`@unbrained/pm-lint`. Local npm publication requires maintainer authentication
+and prepublish checks. See
 [npm release records](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md) for registry releases outside
 the Git tag history.
 
