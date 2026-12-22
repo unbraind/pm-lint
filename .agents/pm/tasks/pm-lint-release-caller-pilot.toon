@@ -2,13 +2,18 @@ id: pm-lint-release-caller-pilot
 title: Adopt the shared daily release caller
 description: Replace the package-local release transaction and verify continuity from v2026.12.22.
 type: Task
-status: in_progress
+status: closed
 priority: 2
 tags: []
 created_at: "2026-12-22T17:48:19.319Z"
-updated_at: "2026-12-22T18:01:47.714Z"
+updated_at: "2026-12-22T18:04:54.854Z"
+closed_at: "2026-12-22T18:04:54.830Z"
+completed_at: "2026-12-22T18:04:54.830Z"
 author: codex-sol
 acceptance_criteria: Pin the canonical pm-ops caller and verify scoped package and same-day release behavior.
+resolution: pm-lint releases through the pinned shared pm-ops workflow; the private copy and its tests are removed.
+expected_result: "One canonical release transaction with the repository, ref and approval guards kept."
+actual_result: "Caller and attestation checks pass, the cutover dry run plans no second release for 2026-12-22, and 387 of 387 release tests pass."
 comments[4]{created_at,author,text}:
   "2026-12-22T17:49:57.321Z",codex-sol,"Current main has the private transaction and no pilot item. The prior PR confirms the approval guard, scoped manifest identity and existing changelog hooks. Use the canonical v2026.12.22 caller shape with the repository and approval guards and the supported main-or-tag clause. Verify same-day planning against the published npm version, Git tag and GitHub Release."
   "2026-12-22T17:56:16.759Z",codex-sol,"The caller is the 33-line pm-memory shape with the pm-lint repository guard. Shared defaults retain build, release:check, the changelog and notes hooks, version stamping, public npm provenance and Bun verification. The package has no optional bunx release hook. The callee packs the package.json name into its candidate and quotes the full npm coordinate for npm view and Bun add. The pinned Bun verifier successfully installed and activated the public @unbrained/pm-lint@2026.12.22 with the manifest-pinned PM CLI. The pinned changelog preparer rewrote all four scripts to --date-fallback 2026-12-23 in a scratch fixture, where the package metadata tests passed 3/3."
@@ -31,4 +36,5 @@ tests[6]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
 docs[2]{path,scope}:
   docs/scoped-npm-validation.md,project
   README.md,project
+close_reason: Reviewed by the orchestrator.
 body: ""
