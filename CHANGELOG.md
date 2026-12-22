@@ -1,5 +1,17 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Other
+
+- Adopt the shared daily release caller ([pm-lint-release-caller-pilot](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/tasks/pm-lint-release-caller-pilot.toon))
+
+### Dependencies
+
+- Bump pm-ops ([#183](https://github.com/unbraind/pm-lint/pull/183))
+- Bump the pm-github-workflows group with 2 updates ([#182](https://github.com/unbraind/pm-lint/pull/182))
+- Bump the codeql-action group with 2 updates ([#181](https://github.com/unbraind/pm-lint/pull/181))
+
 ## 2026.12.22 - 2026-12-22
 
 ### Dependencies

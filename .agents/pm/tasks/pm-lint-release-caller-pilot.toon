@@ -1,0 +1,40 @@
+id: pm-lint-release-caller-pilot
+title: Adopt the shared daily release caller
+description: Replace the package-local release transaction and verify continuity from v2026.12.22.
+type: Task
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-22T17:48:19.319Z"
+updated_at: "2026-12-22T18:04:54.854Z"
+closed_at: "2026-12-22T18:04:54.830Z"
+completed_at: "2026-12-22T18:04:54.830Z"
+author: codex-sol
+acceptance_criteria: Pin the canonical pm-ops caller and verify scoped package and same-day release behavior.
+resolution: pm-lint releases through the pinned shared pm-ops workflow; the private copy and its tests are removed.
+expected_result: "One canonical release transaction with the repository, ref and approval guards kept."
+actual_result: "Caller and attestation checks pass, the cutover dry run plans no second release for 2026-12-22, and 387 of 387 release tests pass."
+comments[4]{created_at,author,text}:
+  "2026-12-22T17:49:57.321Z",codex-sol,"Current main has the private transaction and no pilot item. The prior PR confirms the approval guard, scoped manifest identity and existing changelog hooks. Use the canonical v2026.12.22 caller shape with the repository and approval guards and the supported main-or-tag clause. Verify same-day planning against the published npm version, Git tag and GitHub Release."
+  "2026-12-22T17:56:16.759Z",codex-sol,"The caller is the 33-line pm-memory shape with the pm-lint repository guard. Shared defaults retain build, release:check, the changelog and notes hooks, version stamping, public npm provenance and Bun verification. The package has no optional bunx release hook. The callee packs the package.json name into its candidate and quotes the full npm coordinate for npm view and Bun add. The pinned Bun verifier successfully installed and activated the public @unbrained/pm-lint@2026.12.22 with the manifest-pinned PM CLI. The pinned changelog preparer rewrote all four scripts to --date-fallback 2026-12-23 in a scratch fixture, where the package metadata tests passed 3/3."
+  "2026-12-22T17:56:19.473Z",codex-sol,"Cutover evidence: npm view returned 2026.12.22, tag v2026.12.22 matches merged release PR #180 at 47699a31f0f13088a2138ec5b29010708eccdc93, and the final GitHub Release was published at 10:57:43 UTC. The public inventory of 58 workflow-bot PRs and 438 comments had no current release receipt or open release branch. The pinned receipt decision found no receipt, and the pinned planner skipped the changed-tree December 22 run with no recovery tag. Its next-day control selected 2026.12.23. Hosted OIDC and live continuation remain open verification points."
+  "2026-12-22T18:01:46.040Z",codex-sol,"The tracker-linked typecheck, lint, release-focused tests, changelog check, shared caller check and shared attestation check all passed. Release-focused tests passed 387/387. The changelog check classified the tracker-only change as pending_only. Removed assertions for old publisher jobs, the old npm bootstrap, the inlined scoped Bun command, the embedded release PR tracking link and the redundant attestation wrapper. The approval, schedule, scoped metadata and deterministic changelog hook tests remain."
+files[6]{path,scope}:
+  .github/workflows/ci.yml,project
+  .github/workflows/release.yml,project
+  package.json,project
+  test/package-metadata.test.ts,project
+  test/release-approval.test.ts,project
+  test/tooling.test.ts,project
+tests[6]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  npm run typecheck,project,470,codex-sol,"2026-12-22T17:56:27.207Z",local_mutation,ci/shared-daily-release
+  npm run lint,project,470,codex-sol,"2026-12-22T17:56:29.446Z",local_mutation,ci/shared-daily-release
+  node --test --test-concurrency=2 test/release-approval.test.ts test/package-metadata.test.ts test/npm-release-records.test.ts test/published-changelog.test.ts test/tooling.test.ts test/global-npm-guard.test.ts,project,470,codex-sol,"2026-12-22T17:56:31.790Z",local_mutation,ci/shared-daily-release
+  "npm run changelog:check",project,470,codex-sol,"2026-12-22T17:56:33.953Z",local_mutation,ci/shared-daily-release
+  "npm run verify:release-caller",project,470,codex-sol,"2026-12-22T17:56:36.654Z",local_mutation,ci/shared-daily-release
+  "npm run verify:release-publish-attestation",project,470,codex-sol,"2026-12-22T17:56:39.017Z",local_mutation,ci/shared-daily-release
+docs[2]{path,scope}:
+  docs/scoped-npm-validation.md,project
+  README.md,project
+close_reason: Reviewed by the orchestrator.
+body: ""

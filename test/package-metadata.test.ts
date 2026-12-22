@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
+import { auditInvocations } from 'pm-ops/release-changelog-date';
 
 /** Published npm identity and the independent pm catalog identity. */
 interface PackageMetadata {
@@ -29,16 +30,14 @@ test('scoped npm metadata preserves the public homepage and pm extension identit
   assert.equal(manifest.name, 'pm-lint');
 });
 
-test('registry Bun verification resolves the scoped npm package', () => {
-  const workflow = readFileSync(resolve(root, '.github/workflows/release.yml'), 'utf8');
-  assert.match(workflow, /pkg_name="@unbrained\/pm-lint"/);
-  assert.doesNotMatch(workflow, /pkg_name="pm-lint"/);
-  assert.match(workflow, /bun add "\$\{pkg_name\}@\$\{pkg_version\}"/);
-});
-
 test('every changelog entry point retains published dependency updates', () => {
   const { scripts } = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as PackageMetadata;
   for (const name of ['changelog', 'changelog:full', 'changelog:check', 'release:notes']) {
     assert.ok(scripts[name]?.split(/\s+/u).includes('--dependency-updates'), name);
   }
+});
+
+test('the package changelog hooks carry a deterministic date policy', () => {
+  const result = auditInvocations([{ file: 'package.json', text: readFileSync(resolve(root, 'package.json'), 'utf8') }]);
+  assert.deepEqual(result.failures, []);
 });

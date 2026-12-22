@@ -91,6 +91,7 @@ jobs:
         if: steps.changes.outputs.code != 'true'
         run: |
           npm run changelog:check
+          npm run verify:release-caller
           npm run verify:release-publish-attestation
           npm run pack:dry-run
           node --test --test-concurrency=2 test/release-approval.test.ts test/package-metadata.test.ts

@@ -17,7 +17,6 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { after, test } from "node:test";
 
-import { auditPublishAttestation, runIfMain } from "../scripts/verify-release-publish-attestation.ts";
 import { isMainInvocation } from "../scripts/main-invocation.ts";
 import { runCoverageGate } from "../scripts/coverage-gate.ts";
 import { runDocstringGate } from "../scripts/docstring-gate.ts";
@@ -221,15 +220,6 @@ test('identity policy runs as a required CI and release gate', () => {
   writeFileSync(join(root, '.github/approved-git-identities.txt'), 'noreply@github.com\n');
   assert.deepEqual(auditIdentities(root), []);
   assert.equal(runIdentityGate(root), 0);
-});
-
-test('release PR tracking link resolves to an existing epic', () => {
-  const workflow = readFileSync(join(repositoryRoot, '.github/workflows/release.yml'), 'utf8');
-  const body = workflow.split('\n').find(line => line.includes('--body') && line.includes('Tracking:'));
-  assert.ok(body);
-  const link = body.match(/https:\/\/github\.com\/unbraind\/pm-lint\/blob\/main\/(\.agents\/pm\/epics\/[^)]+\.toon)/);
-  assert.ok(link);
-  assert.equal(existsSync(join(repositoryRoot, link[1])), true);
 });
 
 test('Git includes eval queries while ignoring generated search contents', () => {
@@ -560,26 +550,4 @@ test("lint gate passes the repository through the canonical policy", () => {
 test("duplication gate passes the repository with zero tolerated clones", () => {
   const outcome = runScript("duplication-gate.ts");
   assert.equal(outcome.status, 0);
-});
-
-test("publish attestation auditor recognizes attested and bare publishes", () => {
-  const attested = auditPublishAttestation([
-    { file: "release.yml", text: "run: npm publish --provenance --access public\n" },
-  ]);
-  assert.equal(attested.recognition.kind, "recognized");
-  assert.equal(attested.failures.length, 0);
-
-  const bare = auditPublishAttestation([{ file: "release.yml", text: "run: npm publish\n" }]);
-  assert.equal(bare.failures.length, 1);
-});
-
-test("publish attestation verifier only runs when it is the process entry", () => {
-  const ran = runIfMain(["node", join(repositoryRoot, "package.json")], import.meta.url, repositoryRoot);
-  assert.equal(ran, false);
-});
-
-test("publish attestation verifier audits the tracked repository as main", () => {
-  const outcome = runScript("verify-release-publish-attestation.ts");
-  assert.equal(outcome.status, 0);
-  assert.ok(outcome.stdout.length > 0);
 });

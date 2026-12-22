@@ -12,6 +12,8 @@ const repository = 'unbraind/pm-lint';
 const repositoryAtom = `github.repository == '${repository}'`;
 const approvalAtom = "vars.PM_RELEASE_APPROVED == 'true'";
 const mainAtom = "github.ref == 'refs/heads/main'";
+const sharedRelease = /^unbraind\/pm-ops\/\.github\/workflows\/daily-release\.yml@[a-f0-9]{40}$/u;
+const releaseRef = `(${mainAtom} || startsWith(github.ref, 'refs/tags/v'))`;
 const workflowRoot = new URL('../.github/workflows/', import.meta.url);
 
 /** Narrow parsed YAML values without relying on an untyped workflow schema. */
@@ -190,6 +192,11 @@ function inspectWorkflow(source: string, filename: string): string[] {
     const job = mapping(raw);
     if (!job) { issues.push(`${filename}:${name}: invalid job`); continue; }
     const location = `${filename}:${name}`;
+    if (filename === 'release.yml' && name === 'release' && typeof job.uses === 'string' && sharedRelease.test(job.uses)) {
+      const expectedGuard = `\${{ ${repositoryAtom} && ${releaseRef} && ${approvalAtom} }}`;
+      if (mapping(job.with)?.['release-enabled'] !== expectedGuard) issues.push(`${location}: release-enabled must preserve repository, ref and approval guards`);
+      continue;
+    }
     const effective = job.permissions === undefined ? workflow.permissions : job.permissions;
     let writable = false;
     try { writable = writes(effective); }
@@ -243,38 +250,10 @@ test('all workflow files enforce exact-repository writes and approved tokenless 
   assert.deepEqual(inspectDirectory(fileURLToPath(workflowRoot)), []);
 });
 
-test('daily/manual release triggers and preparation gates remain enforced', () => {
+test('the daily release caller retains preparation and hourly reconciliation schedules', () => {
   const release = document(readFileSync(new URL('release.yml', workflowRoot), 'utf8'));
-  const events = mapping(release.on);
-  assert.ok(events && Object.hasOwn(events, 'workflow_dispatch'));
-  assert.deepEqual(events.schedule, [{ cron: '23 3 * * *' }]);
-  const jobs = mapping(release.jobs);
-  assert.ok(jobs?.release);
-  for (const name of ['prepare', 'release', 'resume_release']) {
-    const job = mapping(jobs[name]);
-    if (!job) continue;
-    assert.ok(typeof job.if === 'string');
-    for (const atom of [repositoryAtom, approvalAtom, mainAtom]) assert.ok(requiresAtom(job.if, atom), `${name} must require ${atom}`);
-  }
-});
-
-test('publishing installs an npm version supporting trusted publishing', () => {
-  const release = document(readFileSync(new URL('release.yml', workflowRoot), 'utf8'));
-  const scripts = Object.values(mapping(release.jobs) ?? {}).flatMap(job => {
-    const steps = mapping(job)?.steps;
-    return Array.isArray(steps) ? steps.map(step => mapping(step)?.run).filter(value => typeof value === 'string') : [];
-  }).join('\n');
-  const version = scripts.match(/npm install --prefix "\$RUNNER_TEMP\/npm-(\d+)\.(\d+)\.(\d+)" npm@\1\.\2\.\3/u)?.slice(1).map(Number);
-  assert.ok(version && (version[0] > 11 || version[0] === 11 && (version[1] > 5 || version[1] === 5 && version[2] >= 1)));
-  // The bootstrap installs the pinned npm into a job-local prefix; later
-  // steps reach it only through the bin directory appended to $GITHUB_PATH,
-  // and the verify step must expect exactly the installed version, not merely
-  // any newer one.
-  const pin = version!.join('.');
-  assert.ok(scripts.includes(`echo "$RUNNER_TEMP/npm-${pin}/node_modules/.bin" >> "$GITHUB_PATH"`),
-    'the bootstrap step must append the same prefix bin directory to $GITHUB_PATH');
-  assert.ok(scripts.includes(`test "$(npm --version)" = "${pin}"`),
-    'the verify step must expect exactly the installed version');
+  assert.deepEqual(mapping(release.on)?.schedule, [{ cron: '23 3 * * *' }, { cron: '41 * * * *' }]);
+  assert.match(String(mapping(mapping(release.jobs)?.release)?.uses), sharedRelease);
 });
 
 test('no workflow replaces the shared global npm installation', () => {
