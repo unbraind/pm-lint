@@ -1,21 +1,8 @@
 /** Measure portable rules against a supplied read-only public tracker copy outside git. */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
 import { PmClient } from '@unbrained/pm-cli/sdk';
 import { lintRulePack, readRulePack } from '../index.ts';
-
-/** Hash every source filename and byte so even incidental read-side mutation is observable. */
-async function inventory(root: string): Promise<string> {
-  const hash = createHash('sha256');
-  const files = (await readdir(root, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name)).sort();
-  for (const path of files) {
-    hash.update(path.slice(root.length));
-    hash.update(await readFile(path));
-  }
-  return hash.digest('hex');
-}
+import { inventory } from './repair-inventory.ts';
 
 const [pmRoot] = process.argv.slice(2);
 assert.ok(pmRoot, 'Supply a read-only public tracker snapshot');

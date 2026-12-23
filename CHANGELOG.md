@@ -6,6 +6,10 @@
 
 - Authenticate the release caller check in CI ([pm-lint-ci-token](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-ci-token.toon))
 
+### Dependencies
+
+- Bump the dependencies group across 1 directory with 3 updates
+
 ## 2026.12.23 - 2026-12-23
 
 ### Other
