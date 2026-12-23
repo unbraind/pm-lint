@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { after, test } from "node:test";
+import { parse } from "yaml";
 
 import { isMainInvocation } from "../scripts/main-invocation.ts";
 import { runCoverageGate } from "../scripts/coverage-gate.ts";
@@ -220,6 +221,18 @@ test('identity policy runs as a required CI and release gate', () => {
   writeFileSync(join(root, '.github/approved-git-identities.txt'), 'noreply@github.com\n');
   assert.deepEqual(auditIdentities(root), []);
   assert.equal(runIdentityGate(root), 0);
+});
+
+test('every release gate step authenticates its canonical release tag lookup', () => {
+  const steps = ['ci.yml', 'ci-deep.yml'].flatMap(file => {
+    const workflow = parse(readFileSync(join(repositoryRoot, '.github/workflows', file), 'utf8')) as {
+      permissions: Record<string, string>; jobs: Record<string, { steps: { run?: string; env?: Record<string, string> }[] }>;
+    };
+    assert.deepEqual(workflow.permissions, { contents: 'read' }, `${file} keeps a read-only token`);
+    return Object.values(workflow.jobs).flatMap(job => job.steps).filter(step => /\brelease:check\b/.test(step.run ?? ''));
+  });
+  assert.equal(steps.length, 3);
+  for (const step of steps) assert.equal(step.env?.GH_TOKEN, '${{ github.token }}', step.run);
 });
 
 test('Git includes eval queries while ignoring generated search contents', () => {
