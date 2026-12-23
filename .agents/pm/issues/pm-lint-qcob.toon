@@ -6,11 +6,12 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-lint#92","gh:unbraind/pm-ops#284"
 created_at: "2026-11-16T14:41:56.962Z"
-updated_at: "2026-12-23T06:51:48.535Z"
+updated_at: "2026-12-23T07:14:57.096Z"
 closed_at: "2026-12-23T06:51:48.485Z"
 completed_at: "2026-12-23T06:51:48.485Z"
 author: pi-glm
 acceptance_criteria: The release workflow installs the pinned npm with --prefix into a job-local directory and prepends that prefix bin to the job path; The workflow keeps the exact-version assertion on the effective npm; A workflow-contract test fails if any workflow replaces the global npm
+release: v2026.11.18
 resolution: Releases install the pinned npm into a job-local prefix
 expected_result: Parallel jobs cannot change each other's npm
 actual_result: Delivered on main since #92

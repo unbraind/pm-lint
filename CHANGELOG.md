@@ -1,5 +1,11 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Fixed
+
+- Authenticate the release caller check in CI ([pm-lint-ci-token](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-ci-token.toon))
+
 ## 2026.12.23 - 2026-12-23
 
 ### Other
