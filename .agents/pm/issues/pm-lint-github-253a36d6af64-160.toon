@@ -6,11 +6,11 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-lint#160","github_author:unbraind"
 created_at: "2026-12-16T00:32:42Z"
-updated_at: "2026-12-17T07:24:31.063Z"
+updated_at: "2026-12-23T07:29:09.442Z"
 closed_at: "2026-12-16T03:28:49Z"
 completed_at: "2026-12-16T03:28:49Z"
 author: pm-github
-release: v2026.12.16
+release: v2026.12.17
 resolution: Implemented and merged in #161 (5b7670a).
 expected_result: The change described by this item is on main.
 actual_result: "Merged in #161 as 5b7670a; checks successful at head 8fc142f: CodeQL, codeql, test (22), test (26)."
@@ -35,7 +35,7 @@ github_closed_at: "2026-12-16T03:28:49Z"
 github_created_at: "2026-12-16T00:32:42Z"
 github_link_only: false
 github_number: 160
-github_release: v2026.12.16
+github_release: v2026.12.17
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-12-16T03:28:49Z"
