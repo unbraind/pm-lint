@@ -1,22 +1,11 @@
 /** Compare built command functions on read-only public tracker copies outside git. */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { chmod, cp, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { chmod, cp, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-
-/** Hash file names and contents so additions, removals and edits all invalidate the proof. */
-async function inventory(root: string): Promise<string> {
-  const hash = createHash('sha256');
-  const entries = (await readdir(root, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).sort((left, right) => join(left.parentPath, left.name).localeCompare(join(right.parentPath, right.name)));
-  for (const entry of entries) {
-    const path = join(entry.parentPath, entry.name);
-    hash.update(path.slice(root.length)).update(await readFile(path));
-  }
-  return hash.digest('hex');
-}
+import { inventory } from './repair-inventory.ts';
 
 /** Execute both built commands with a fixed clock, preserving their actual refusal shape. */
 function observe(build: string, root: string, pmRoot: string): Record<string, unknown> {

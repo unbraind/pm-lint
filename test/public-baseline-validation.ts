@@ -1,21 +1,12 @@
 /** Reproduce aggregate validation against a read-only public tracker snapshot outside git. */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { chmod, cp, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { chmod, cp, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PmClient } from '@unbrained/pm-cli/sdk';
 import { acknowledgeFinding, BaselineRefusal, lintItems } from '../index.ts';
 import type { LintBaseline } from '../index.ts';
-
-/** Inventory source bytes without publishing any tracker content. */
-async function inventory(root: string): Promise<string> {
-  const hash = createHash('sha256');
-  for (const entry of (await readdir(root, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).sort((left, right) => join(left.parentPath, left.name).localeCompare(join(right.parentPath, right.name)))) {
-    hash.update(await readFile(join(entry.parentPath, entry.name)));
-  }
-  return hash.digest('hex');
-}
+import { inventory } from './repair-inventory.ts';
 
 /** Restore directory permissions only on a disposable mutation copy. */
 async function writable(root: string): Promise<void> {
