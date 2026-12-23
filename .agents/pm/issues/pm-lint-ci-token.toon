@@ -1,0 +1,22 @@
+id: pm-lint-ci-token
+title: Authenticate the release caller check in CI
+description: "The release gate looks up the canonical pm-ops tag through the GitHub API without a token. Hosted runners share the anonymous hourly limit, so the gate fails at random with unverified-offline. It stopped the first scheduled release with the shared workflow (#185) in one of two lanes."
+type: Issue
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-23T06:51:40.164Z"
+updated_at: "2026-12-23T06:51:46.858Z"
+closed_at: "2026-12-23T06:51:46.820Z"
+completed_at: "2026-12-23T06:51:46.820Z"
+author: claude-orchestrator
+repro_steps: "Run npm run release:check in Actions without GH_TOKEN on a runner whose address has used up the anonymous API limit."
+resolution: The three release gate steps pass the read-only workflow token to the lookup
+expected_result: The release caller check uses an authenticated request
+actual_result: "All release gate steps set GH_TOKEN; the workflows keep contents: read only"
+files[3]{path,scope}:
+  .github/workflows/ci-deep.yml,project
+  .github/workflows/ci.yml,project
+  test/tooling.test.ts,project
+close_reason: Workflow contract test fails without the token and passes with it
+body: ""

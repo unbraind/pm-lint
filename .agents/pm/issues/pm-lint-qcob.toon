@@ -2,13 +2,19 @@ id: pm-lint-qcob
 title: Install the pinned release npm into a job-local prefix
 description: "The release workflow replaces the runner's global npm with the pinned npm. Parallel jobs on one runner host share the toolcache Node installation, so one job's global install mutates a sibling job's npm mid-install (ENOTEMPTY, or npm: command not found), as reported by unbraind/pm-ops#284 for the fleet."
 type: Issue
-status: in_progress
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-lint#92","gh:unbraind/pm-ops#284"
 created_at: "2026-11-16T14:41:56.962Z"
-updated_at: "2026-11-17T20:36:05.395Z"
+updated_at: "2026-12-23T07:14:57.096Z"
+closed_at: "2026-12-23T06:51:48.485Z"
+completed_at: "2026-12-23T06:51:48.485Z"
 author: pi-glm
 acceptance_criteria: The release workflow installs the pinned npm with --prefix into a job-local directory and prepends that prefix bin to the job path; The workflow keeps the exact-version assertion on the effective npm; A workflow-contract test fails if any workflow replaces the global npm
+release: v2026.11.18
+resolution: Releases install the pinned npm into a job-local prefix
+expected_result: Parallel jobs cannot change each other's npm
+actual_result: Delivered on main since #92
 comments[37]{created_at,author,text}:
   "2026-11-16T15:17:30.403Z",codex-sol,"Continuation: verified the existing worktree and remote branch state, preserved the earlier changes, and reused this item. Rerunning required gates to completion under the continuation author before committing results."
   "2026-11-16T15:28:18.044Z",codex-sol,"Root cause confirmed in the workflow source: global installation of the pinned npm replaces the same Node installation used by parallel jobs on a shared toolcache. Replaced each bootstrap with a job-local prefix, published only its bin directory to the job PATH, and retained exact-pin checks including a separate subsequent-step assertion. Workflow contracts reject global npm replacement across all workflow files. No runner settings or shared tool installations were modified."
@@ -212,4 +218,5 @@ docs[3]{path,scope}:
   CHANGELOG.md,project
   docs/ci-tiers.md,project
   test/global-npm-guard.ts,project
+close_reason: Merged as #92; no workflow replaces the global npm and the guard test runs in CI
 body: ""

@@ -73,10 +73,16 @@ jobs:
         run: npm run identity:check
 
       - name: Full npm release gate
+        env:
+          # The release caller check reads public pm-ops tags; anonymous API calls share a small hourly limit.
+          GH_TOKEN: ${{ github.token }}
         run: npm run release:check
 
       - name: Verify Bun can install the package graph
         run: bun install --no-save
 
       - name: Full Bun release gate
+        env:
+          # The release caller check reads public pm-ops tags; anonymous API calls share a small hourly limit.
+          GH_TOKEN: ${{ github.token }}
         run: bun run release:check

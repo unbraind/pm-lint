@@ -103,6 +103,9 @@ jobs:
 
       - name: Quick npm release gate
         if: steps.changes.outputs.code == 'true' && matrix.node-version == 26
+        env:
+          # The release caller check reads public pm-ops tags; anonymous API calls share a small hourly limit.
+          GH_TOKEN: ${{ github.token }}
         run: npm run release:check
 
       - name: Bun package graph and bunx smoke
