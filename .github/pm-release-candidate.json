@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "repository": "unbraind/pm-lint",
-  "baseSha": "5f718920a51813abf3ed349862629831c1cfb873",
-  "version": "2026.12.23",
-  "runId": 51262858784,
+  "baseSha": "19312bb76821af13d06cc7e6cbb52e4194ffc8ec",
+  "version": "2026.12.24",
+  "runId": 51523870684,
   "runAttempt": 1,
   "configDigest": "19f861084767fcd1b42ece3bc60c873d40cadd652aba909211d2aaf4f1e1ede6"
 }
