@@ -17,13 +17,13 @@ With a pm host already installed, run these commands from an initialized pm
 project to activate the registry package and lint the tracker:
 
 ```sh
-pm install npm:@unbrained/pm-lint
+pm package install npm:@unbrained/pm-lint
 # Equivalent current spelling:
 pm package install npm:@unbrained/pm-lint
 pm lint
 ```
 
-The pinned pm host requires the `npm:` source prefix for registry packages, including scoped names. A bare `pm install @unbrained/pm-lint` is interpreted as a local source. Installation activates the manifest named `pm-lint` in the tracker; npm and Bun installation alone do not activate it.
+The pinned pm host requires the `npm:` source prefix for registry packages, including scoped names. A bare `pm package install @unbrained/pm-lint` is interpreted as a local source. Installation activates the manifest named `pm-lint` in the tracker; npm and Bun installation alone do not activate it.
 
 For a local SDK dependency and tracker activation:
 
@@ -68,7 +68,7 @@ In a fresh directory outside any Git repository, install the host and initialize
 ```sh
 npm install @unbrained/pm-cli
 npx pm init lint-consumer --defaults --agent-guidance skip
-npx pm install ./*.tgz
+npx pm package install ./*.tgz
 npx pm lint --json
 ```
 

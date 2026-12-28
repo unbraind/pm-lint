@@ -1,5 +1,11 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Other
+
+- Close delivered pm items and reserve in progress for active work (2026-10-24) ([pm-lint-y8qd](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-y8qd.toon)) (recorded late, declared release v2026.11.17)
+
 ## 2026.12.28 - 2026-12-28
 
 ### Dependencies
