@@ -1,0 +1,28 @@
+id: pm-lint-package-types
+title: Lint leaves out items of package types
+description: "pm lint, lint acknowledge, lint witnesses and lint repair read the tracker with a client that loads no packages. pm then does not know the item types that other packages registered, leaves their items out and still certifies the list as complete (unbraind/pm-cli#1933). So a tracker looked clean although such items had findings, and lint repair refused them as unknown."
+type: Issue
+status: closed
+priority: 1
+tags: []
+created_at: "2026-12-29T04:57:21.689Z"
+updated_at: "2026-12-29T04:57:31.745Z"
+closed_at: "2026-12-29T04:57:30.704Z"
+completed_at: "2026-12-29T04:57:30.704Z"
+author: claude-orchestrator
+estimated_minutes: 60
+acceptance_criteria: Every lint command reads items of package types; no hook of another package runs; the running pm keeps its packages; outside a running pm nothing changes
+repro_steps: "Install a package with an item type, create such an item with the title 'stuff', run pm lint"
+resolution: "The commands read in a scope of their own with the item types of all installed packages, without their hooks. The repair preview keeps the types in its private copy."
+expected_result: Lint reports the item
+actual_result: "The new test runs lint and lint repair in a real pm process with a second package, and fails without the types. 68 tests of the affected files pass."
+files[5]{path,scope}:
+  src/commands.ts,project
+  src/package-types.ts,project
+  src/repairs.ts,project
+  src/witness-command.ts,project
+  test/package-types.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm run build && node --test test/package-types.test.ts,project,claude-orchestrator,"2026-12-29T04:57:29.326Z",local_mutation,fix/package-types
+close_reason: "Lint leaves out items of package types: repaired"
+body: ""

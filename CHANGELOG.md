@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Lint leaves out items of package types ([pm-lint-package-types](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-package-types.toon))
+
 ### Other
 
 - Close delivered pm items and reserve in progress for active work (2026-10-24) ([pm-lint-y8qd](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-y8qd.toon)) (recorded late, declared release v2026.11.17)

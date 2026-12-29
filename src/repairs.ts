@@ -2,7 +2,8 @@ import { decode } from '@toon-format/toon';
 import { createHash, randomUUID } from 'node:crypto';
 import { relative, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { PmClient, certifyCompleteListResult, getSettingsPath, isPmCliExpectedError, loadGuardedRuntimeSchema, locateItem, readSettings, resolveItemTypeRegistry, resolveRuntimeStatusRegistry, runWithActiveExtensions, splitFrontMatter, planItemMutationDocument, previewItemMutations, readFileIfExists, toImportTags, toNonEmptyImportString } from '@unbrained/pm-cli/sdk';
+import { PmClient, certifyCompleteListResult, getActiveExtensionRegistrations, getSettingsPath, isPmCliExpectedError, loadGuardedRuntimeSchema, locateItem, readSettings, resolveItemTypeRegistry, resolveRuntimeStatusRegistry, splitFrontMatter, planItemMutationDocument, previewItemMutations, readFileIfExists, toImportTags, toNonEmptyImportString } from '@unbrained/pm-cli/sdk';
+import { withPackageTypes } from './package-types.ts';
 import type { ItemMetadata, ItemMutationPreviewValidation, PmCompleteListResult, PmSettings } from '@unbrained/pm-cli/sdk';
 import { fingerprint, REPAIR_EXCLUDED_STATE, schemaUsesSettings, withRepairSnapshot } from './repair-snapshot.ts';
 import { sourceDigest } from './baseline.ts';
@@ -163,8 +164,8 @@ async function buildRepairPreview(pmRoot: string, request: RepairRequest, option
     let observed: Record<string, unknown>;
     try { observed = objectValue(JSON.parse(observedSettings ?? 'null')); } catch { throw staleRevision(); }
     if ((settingsIsSchema && settings !== observedSettings) || !isDeepStrictEqual(document.schema, observed.schema) || !isDeepStrictEqual(document.lint, observed.lint) || await fingerprint(boundRoot, true) !== retainedFiles) throw staleRevision();
-    // Disable hooks throughout every core read in the private snapshot, including staging.
-    return runWithActiveExtensions({ path: boundRoot, noExtensions: true }, async () => {
+    // Disable hooks throughout every core read in the private snapshot, including staging, but keep the item types.
+    return withPackageTypes(boundRoot, async () => {
       await options.onBoundary?.('settings_bound');
       if (schemaFiles.some(/** Excluded operational state cannot silently replace referenced schema with defaults, including case and Unicode aliases. */ file => typeof file !== 'string' || Object.keys(REPAIR_EXCLUDED_STATE).some(/** Case-insensitive volumes expose aliases like RUNTIME/fields.json for runtime/. */ excluded => excluded.normalize('NFC').toLowerCase() === relative(boundRoot, resolve(boundRoot, file.trim())).split(sep)[0].normalize('NFC').toLowerCase()))) {
         throw new RepairRefusal('unsafe_repair', 'Schema configuration must reference retained tracker files.', 'Move referenced schema files under the tracker schema directory before requesting a preview.');
@@ -173,11 +174,11 @@ async function buildRepairPreview(pmRoot: string, request: RepairRequest, option
       try { schemaContext = await loadGuardedRuntimeSchema(boundRoot, schema); } catch {
         throw new RepairRefusal('unsafe_repair', 'Schema references must stay inside the repair snapshot.', 'Use regular tracker-relative schema files before requesting a preview.');
       }
-      const client = new PmClient({ pmRoot: boundRoot, noExtensions: true });
+      const client = PmClient.forActiveExtensionHost({ pmRoot: boundRoot, noExtensions: true });
       const nativeSettings = await readSettings(boundRoot);
       // Compare every core key recognized by this SDK; unrelated extension sections stay independent.
       if (Object.keys(nativeSettings).some(/** Bind all core settings without maintaining a second key registry. */ key => !isDeepStrictEqual(document[key], observed[key]))) throw staleRevision();
-      const registry = resolveItemTypeRegistry(nativeSettings);
+      const registry = resolveItemTypeRegistry(nativeSettings, getActiveExtensionRegistrations());
       // Preserve pre-migration bytes: the pinned SDK may canonicalize legacy Markdown while reading.
       const located = await locateItem(boundRoot, request.id, nativeSettings.id_prefix, nativeSettings.item_format, registry.type_to_folder);
       const raw = located === null ? null : await readFileIfExists(located.itemPath);
