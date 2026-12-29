@@ -1,5 +1,4 @@
-import type { PmClient } from '@unbrained/pm-cli/sdk';
-import { PmClient as PmClientCtor, createPmCliExpectedError, defineCommand } from '@unbrained/pm-cli/sdk';
+import { createPmCliExpectedError, defineCommand } from '@unbrained/pm-cli/sdk';
 import type { CommandHandlerContext, ExtensionApi, FlagDefinition } from '@unbrained/pm-cli/sdk/authoring';
 import { RULES } from './rules.ts';
 import type { Rule } from './rules.ts';
@@ -9,6 +8,7 @@ import type { LintOptions } from './settings.ts';
 import { BaselineRefusal } from './baseline.ts';
 import type { Acknowledgment } from './baseline.ts';
 import { acknowledgeBaselineFile, readBaseline } from './baseline-file.ts';
+import { readTracker } from './package-types.ts';
 import { resolve } from 'node:path';
 
 /** One rule as listed by `pm lint rules`, with its defaults and settings key. */
@@ -56,8 +56,7 @@ export async function runLintCommand(ctx: CommandHandlerContext): Promise<LintRe
   const options: LintOptions = { rule: listFlag(ctx.options.rule), disable: listFlag(ctx.options.disable), id: listFlag(ctx.options.id), severity: scalarFlag(ctx.options.severity), failOn: scalarFlag(ctx.options.failOn), type: scalarFlag(ctx.options.type), status: scalarFlag(ctx.options.status), since: scalarFlag(ctx.options.since) };
   const baseline = scalarFlag(ctx.options.baseline);
   if (baseline !== undefined) options.baseline = await readBaseline(resolve(baseline));
-  const client: PmClient = new PmClientCtor({ cwd: ctx.source_workspace_root ?? ctx.repo_root, pmRoot: ctx.pm_root, author: ctx.global.author, noExtensions: true });
-  return lintItems(client, ctx.pm_root, options);
+  return readTracker({ cwd: ctx.source_workspace_root ?? ctx.repo_root, pmRoot: ctx.pm_root, author: ctx.global.author }, client => lintItems(client, ctx.pm_root, options));
 }
 
 /** Render the complete receipt while adapting the host's nonzero-only exit control contract. */
@@ -83,8 +82,7 @@ export async function runAcknowledgeCommand(ctx: CommandHandlerContext): Promise
     if (values.some(/** Omitted evidence never triggers implicit bulk acknowledgment. */ value => value === undefined)) throw new BaselineRefusal('invalid_acknowledgment', 'All acknowledgment flags are required.', 'Supply --baseline, --id, --rule, --reason, --rule-version and --source-digest from a fresh lint result.');
     const [path, itemId, rule, reason, ruleVersion, digest] = values as string[];
     const request = { item_id: itemId, rule, reason, rule_version: ruleVersion, source_digest: digest } as Acknowledgment;
-    const client = new PmClientCtor({ cwd: ctx.source_workspace_root ?? ctx.repo_root, pmRoot: ctx.pm_root, author: ctx.global.author, noExtensions: true });
-    const result = await lintItems(client, ctx.pm_root, { baseline: { version: 1, acknowledgments: [] } });
+    const result = await readTracker({ cwd: ctx.source_workspace_root ?? ctx.repo_root, pmRoot: ctx.pm_root, author: ctx.global.author }, client => lintItems(client, ctx.pm_root, { baseline: { version: 1, acknowledgments: [] } }));
     const baseline = await acknowledgeBaselineFile(resolve(path), result.findings, request);
     return { ok: true, acknowledgment: request, acknowledgment_count: baseline.acknowledgments.length };
   } catch (error) { throwBaselineRefusal(error); }
