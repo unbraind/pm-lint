@@ -1,5 +1,17 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## Unreleased
+
+### Other
+
+- Make the first pm-lint workflow reproducible ([pm-lint-first-use](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/tasks/pm-lint-first-use.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#199](https://github.com/unbraind/pm-lint/pull/199))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#198](https://github.com/unbraind/pm-lint/pull/198))
+- Bump the pm-github-workflows group with 2 updates ([#197](https://github.com/unbraind/pm-lint/pull/197))
+
 ## 2026.12.29 - 2026-12-29
 
 ### Fixed
