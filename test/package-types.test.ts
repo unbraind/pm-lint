@@ -40,5 +40,6 @@ export default { activate(api) { api.registerItemTypes([{ name: 'Plant', folder:
     assert.equal((await readTracker({ pmRoot }, reader => reader.listAllComplete())).items.length, 2);
     assert.equal(getActiveExtensionRegistrations(), before, 'the running pm keeps its packages');
   });
-  assert.equal((await readTracker({ pmRoot }, reader => reader.listAllComplete())).items.length, 1, 'outside a running pm only the types of pm are known');
+  // Outside a running pm only the types of pm are known. Since 2026.12.30 pm says so instead of leaving the item out.
+  await assert.rejects(() => readTracker({ pmRoot }, reader => reader.listAllComplete()), { code: 'list_source_incomplete', message: /plants: 1/ });
 });
