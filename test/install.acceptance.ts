@@ -58,9 +58,7 @@ function runConsumer(cwd: string, name: string, args: string[], pmRoot: string, 
 
 /** Execute setup commands, which must succeed rather than return a lint verdict. */
 function command(cwd: string, name: string, args: string[], pmRoot: string, home = cwd): string {
-  const result = runConsumer(cwd, name, args, pmRoot, home);
-  assert.equal(result.status, 0, result.stdout);
-  return result.stdout;
+  return runConsumer(cwd, name, args, pmRoot, home, 0).stdout;
 }
 
 /** Parse a host-shaped JSON read while preserving the lint exit status. */
@@ -284,6 +282,8 @@ import { resolve } from 'node:path';
 import { previewAuthoringRepairs, RepairRefusal } from '@unbrained/pm-lint';
 import { schemaUsesSettings } from '@unbrained/pm-lint/dist/src/repair-snapshot.js';
 import { PmClient, getItemPath, serializeItemDocument, setActiveExtensionHooks, clearActiveExtensionHooks } from '@unbrained/pm-cli/sdk';
+/** Leave out the body: it has its own place in an item file, and pm refuses it among the metadata. */
+function withoutBody({ body: _body, ...metadata }) { return metadata; }
 const root = resolve('.agents/pm');
 const path = resolve(root, 'settings.json');
 const fieldsPath = resolve(root, 'schema/fields.json');
@@ -340,7 +340,7 @@ try {
   assert.notEqual((await previewAuthoringRepairs(root, { id: item.id })).plan_key, inlineFirst.plan_key);
   await writeFile(path, original);
   await writeFile(statusesPath, JSON.stringify({ statuses: [{ id: 'delivered', roles: ['terminal', 'terminal_done'] }] }));
-  await writeFile(itemPath, serializeItemDocument({ metadata: { ...item, status: 'delivered', resolution: undefined, acceptance_criteria: undefined }, body: '' }));
+  await writeFile(itemPath, serializeItemDocument({ metadata: { ...withoutBody(item), status: 'delivered', resolution: undefined, acceptance_criteria: undefined }, body: '' }));
   const questions = (await previewAuthoringRepairs(root, { id: item.id })).questions.map(row => row.code);
   assert.ok(questions.includes('PML004'));
   assert.ok(!questions.includes('PML002'));
@@ -436,6 +436,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { previewAuthoringRepairs, RepairRefusal } from '@unbrained/pm-lint';
 import { PmClient, getItemPath, serializeItemDocument, setActiveExtensionHooks, clearActiveExtensionHooks } from '@unbrained/pm-cli/sdk';
+/** Leave out the body: it has its own place in an item file, and pm refuses it among the metadata. */
+function withoutBody({ body: _body, ...metadata }) { return metadata; }
 const client = new PmClient({ pmRoot: '.agents/pm', noExtensions: true });
 const item = (await client.get(${JSON.stringify(created.id)}, { full: true })).item;
 const itemPath = getItemPath(resolve('.agents/pm'), item.type, item.id);
@@ -443,7 +445,7 @@ const original = await readFile(itemPath, 'utf8');
 let exposedPath;
 let exposedBytes;
 try {
-  await writeFile(itemPath, serializeItemDocument({ metadata: { ...item, title: '  Verify captured settings  ' }, body: '' }));
+  await writeFile(itemPath, serializeItemDocument({ metadata: { ...withoutBody(item), title: '  Verify captured settings  ' }, body: '' }));
   const expected = await previewAuthoringRepairs('.agents/pm', { id: item.id });
   assert.equal(expected.validation.validated, true);
   setActiveExtensionHooks({ beforeCommand: [], beforeMutation: [], afterCommand: [], onWrite: [], onIndex: [], onRead: [{ layer: 'project', name: 'packed-deferred-writer', run: async context => {
