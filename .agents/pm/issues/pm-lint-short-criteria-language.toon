@@ -1,0 +1,11 @@
+id: pm-lint-short-criteria-language
+title: Review concrete short criteria written outside English
+description: PML003 flags the German acceptance criterion Ausgabe erscheint even though it states an observable output. The short-fragment lexicon is English. Evaluate language-neutral handling against both concrete and placeholder criteria before changing behavior and bumping the rule version.
+type: Issue
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-30T01:37:03.395Z"
+updated_at: "2026-12-30T01:37:03.395Z"
+author: codex-agent
+body: ""

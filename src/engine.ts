@@ -1,4 +1,4 @@
-import { certifyCompleteListResult } from '@unbrained/pm-cli/sdk';
+import { certifyCompleteListResult, createPmCliExpectedError, normalizeItemId, normalizeStatusInput, readSettings } from '@unbrained/pm-cli/sdk';
 import type { ItemMetadata, PmClient, PmCompleteListCertificate, PmCompleteListResult } from '@unbrained/pm-cli/sdk';
 import { analyzeDuplicateItems } from '@unbrained/pm-cli/sdk/query';
 import type { DuplicateItemsAnalysis } from '@unbrained/pm-cli/sdk/query';
@@ -68,13 +68,32 @@ export function sinceTimestamp(value: string): number {
   return time;
 }
 
+/** Compare stored and requested statuses using the SDK's write normalization. */
+function selectedStatus(status: string, registry: LintStatusRegistry): string {
+  return normalizeStatusInput(status, registry) ?? status;
+}
+
+/** Give invalid selectors a distinct failure and a way to discover valid values. */
+function selectionError(code: string, message: string, remedy: string): never {
+  throw createPmCliExpectedError(message, { context: { code, nextSteps: [remedy] } });
+}
+
 /** Apply selection after whole-corpus certification, retaining complete relationship context. */
-function selectItems(items: readonly ItemMetadata[], options: LintOptions): ItemMetadata[] {
+function selectItems(items: readonly ItemMetadata[], options: LintOptions, registry: LintStatusRegistry): ItemMetadata[] {
   const since = options.since === undefined ? undefined : sinceTimestamp(options.since);
   const ids = options.id === undefined ? undefined : new Set(options.id);
-  const statuses = options.status === undefined ? undefined : statusSelection(options.status);
-  if (ids && [...ids].some(/** Refuse unknown ids instead of passing an empty gate. */ id => !items.some(/** Compare complete canonical ids. */ item => item.id === id))) throw new Error('Unknown lint item id');
-  return items.filter(/** Filters restrict findings while rules retain the complete corpus. */ item => (options.type === undefined || item.type === options.type) && (statuses === undefined || statuses.includes(item.status)) && (ids === undefined || ids.has(item.id)) && (since === undefined || Date.parse(item.updated_at) >= since));
+  const statuses = options.status === undefined ? undefined : new Set(statusSelection(options.status).map(
+    /** Follow native writes for aliases while allowing exact legacy values. */
+    status => selectedStatus(status, registry),
+  ));
+  if (ids && [...ids].some(/** Refuse an ID absent from the certified tracker. */ id => !items.some(/** Match the selected canonical ID. */ item => item.id === id))) {
+    selectionError('lint_unknown_item', 'Unknown lint item id', 'Run pm list --all and use an item ID from this tracker.');
+  }
+  if (statuses && [...statuses].some(/** Accept statuses declared by schema or present on legacy items. */ status =>
+    !registry.by_id.has(status) && !items.some(/** Keep older, unregistered status values selectable. */ item => selectedStatus(item.status, registry) === status))) {
+    selectionError('lint_unknown_status', 'Unknown lint status', 'Run pm schema list and use a status from this tracker.');
+  }
+  return items.filter(/** Filters restrict findings while rules retain the complete corpus. */ item => (options.type === undefined || item.type === options.type) && (statuses === undefined || statuses.has(selectedStatus(item.status, registry))) && (ids === undefined || ids.has(item.id)) && (since === undefined || Date.parse(item.updated_at) >= since));
 }
 
 /** Reconcile the SDK duplicate scan with certified active counts before using its findings. */
@@ -94,7 +113,20 @@ export async function lintItems(client: PmClient, pmRoot: string, options: LintO
   const config = resolveConfig(await readLintSettings(pmRoot), options);
   const baseline = options.baseline === undefined ? undefined : parseBaseline(options.baseline);
   if (baseline !== undefined) assertBaselinePolicy(config, resolveConfig(undefined), options);
-  return lintCorpus(await client.listAllComplete(), config, options, now, await readLintStatuses(pmRoot));
+  const source = await client.listAllComplete();
+  const { id, type } = options;
+  if (type !== undefined && !source.items.some(/** Keep filtering by types on legacy items. */ item => item.type === type)) {
+    const schema = await client.schemaList();
+    if (![...schema.builtin, ...schema.custom, ...schema.extension].some(/** A registered type may currently have no items. */ entry => entry.name === type)) {
+      selectionError('lint_unknown_type', 'Unknown lint item type', 'Run pm schema list and use an item type from this tracker.');
+    }
+  }
+  if (id !== undefined) {
+    const { id_prefix } = await readSettings(pmRoot);
+    options = { ...options, id: id.map(/** Retain exact legacy IDs and apply native prefix handling to short IDs. */ value =>
+      source.items.some(/** A canonical ID can also use an older prefix. */ item => item.id === value) ? value : normalizeItemId(value, id_prefix)) };
+  }
+  return lintCorpus(source, config, options, now, await readLintStatuses(pmRoot));
 }
 
 /** Optional evaluation strategy; rendering and complete result accounting remain shared. */
@@ -104,7 +136,7 @@ export type RuleEvaluator = (rule: Rule, item: ItemMetadata, context: RuleContex
 export function lintCorpus(source: PmCompleteListResult, config: LintConfig, options: LintOptions = {}, now: number = Date.now(), statuses: LintStatusRegistry = DEFAULT_STATUSES, evaluate: RuleEvaluator = evaluateRule): LintResult {
   const baseline = options.baseline === undefined ? undefined : parseBaseline(options.baseline);
   const corpus = certifyCompleteListResult(source);
-  const selected = selectItems(corpus.items, options);
+  const selected = selectItems(corpus.items, options, statuses);
   let duplicateIds = new Set<string>();
   if (config.rules.PML010.enabled) {
     const active = corpus.items.filter(/** The SDK receives only the registry's active lifecycle corpus. */ item => statuses.active_statuses.has(item.status) || statuses.blocked_statuses.has(item.status));

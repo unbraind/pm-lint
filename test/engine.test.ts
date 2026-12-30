@@ -190,3 +190,39 @@ test('engine excerpts stale activity, repeated context, bad blockers and duplica
   assert.equal(excerptFor(blocked.id, 'PML009'), blocked.dependencies[0].id);
   assert.equal(excerptFor(first.id, 'PML010'), first.title);
 });
+
+/** Native item IDs can be entered without the workspace prefix. */
+test('lint accepts a short item ID and gives a recovery command for an unknown ID', async t => {
+  const { client, pmRoot } = await tracker(t);
+  const item = (await client.create({ id: 'sample', title: 'Choose a specific item', type: 'Task' })).item;
+  const result = await lintItems(client, pmRoot, { id: ['sample'], rule: ['PML002'] });
+  assert.deepEqual(result.findings.map(finding => finding.item_id), [item.id]);
+  await assert.rejects(lintItems(client, pmRoot, { id: ['missing'] }), {
+    code: 'lint_unknown_item',
+    context: { code: 'lint_unknown_item', nextSteps: ['Run pm list --all and use an item ID from this tracker.'] },
+  });
+});
+
+/** Native status aliases select their custom status and typos fail the gate. */
+test('lint normalizes custom status aliases and refuses misspelled statuses', async t => {
+  const { client, pmRoot } = await tracker(t);
+  await client.schemaAddStatus('reviewing', { role: ['active'], alias: ['review'] });
+  const item = (await client.create({ title: 'Review a proposed change', type: 'Task', status: 'reviewing' })).item;
+  const result = await lintItems(client, pmRoot, { status: 'review', rule: ['PML002'] });
+  assert.deepEqual(result.findings.map(finding => finding.item_id), [item.id]);
+  await assert.rejects(lintItems(client, pmRoot, { status: 'revieew' }), {
+    code: 'lint_unknown_status',
+    context: { code: 'lint_unknown_status', nextSteps: ['Run pm schema list and use a status from this tracker.'] },
+  });
+});
+
+/** A registered type may have no items, while a typo cannot pass a lint gate. */
+test('lint accepts a registered empty type and refuses an unknown type', async t => {
+  const { client, pmRoot } = await tracker(t);
+  await client.schemaAddType('Specimen', { folder: 'specimens' });
+  assert.equal((await lintItems(client, pmRoot, { type: 'Specimen' })).scanned, 0);
+  await assert.rejects(lintItems(client, pmRoot, { type: 'Specimn' }), {
+    code: 'lint_unknown_type',
+    context: { code: 'lint_unknown_type', nextSteps: ['Run pm schema list and use an item type from this tracker.'] },
+  });
+});

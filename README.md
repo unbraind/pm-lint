@@ -1,95 +1,68 @@
 # pm-lint
 
-Project management = context management. Vague work items waste agent time because they cannot explain what to do, how to verify it, or what already happened. `pm-lint` judges authoring quality. Use it alongside `pm validate` for structure and references, `pm health` for workspace health, and `pm duplicates` for duplicate discovery.
+Lint item titles, acceptance criteria, closure evidence, and related context. Use `pm validate` for structure and references, `pm health` for workspace health, and `pm duplicates` for duplicate discovery.
 
-The npm package is `@unbrained/pm-lint`. The pm extension identity, catalog display name and command names remain `pm-lint`: existing `pm lint` commands do not change. The public package homepage remains <https://pm-cli.unbrained.dev/packages/pm-lint>.
-
-`@unbrained/pm-lint` is published on npm. On December 8, 2026, the registry's
-`latest` tag pointed to [version 2026.12.7](https://www.npmjs.com/package/@unbrained/pm-lint/v/2026.12.7).
-The registry install examples below use the current `latest` tag.
-
-Requirements are the `@unbrained/pm-cli` host SDK `>=2026.11.2` and Node.js
-`>=22.18.0`.
+`@unbrained/pm-lint` is published on npm. It requires Node.js `>=22.18.0` and `@unbrained/pm-cli` `>=2026.11.2`. It runs through the pm host and has no separate executable. An npm or Bun install makes the SDK available. Activate the extension in each tracker to use `pm lint`.
 
 ## Install and activate
 
-With a pm host already installed, run these commands from an initialized pm
-project to activate the registry package and lint the tracker:
+Use one recipe in a new project.
 
-```sh
-pm package install npm:@unbrained/pm-lint
-# Equivalent current spelling:
-pm package install npm:@unbrained/pm-lint
-pm lint
-```
-
-The pinned pm host requires the `npm:` source prefix for registry packages, including scoped names. A bare `pm package install @unbrained/pm-lint` is interpreted as a local source. Installation activates the manifest named `pm-lint` in the tracker; npm and Bun installation alone do not activate it.
-
-For a local SDK dependency and tracker activation:
+**npm**
 
 ```sh
 npm install --save-dev @unbrained/pm-lint @unbrained/pm-cli
-npx pm package install ./node_modules/@unbrained/pm-lint
-npx pm lint
+npx --no-install pm init lint-consumer --defaults --agent-guidance skip --no-merge-fence
+npx --no-install pm package install ./node_modules/@unbrained/pm-lint
+npx --no-install pm lint rules
+```
 
+**Bun**
+
+```sh
 bun add --dev @unbrained/pm-lint @unbrained/pm-cli
-bunx --bun pm package install ./node_modules/@unbrained/pm-lint
-bunx --bun pm lint
+bunx --bun --no-install pm init lint-consumer --defaults --agent-guidance skip --no-merge-fence
+bunx --bun --no-install pm package install ./node_modules/@unbrained/pm-lint
+bunx --bun --no-install pm lint rules
 ```
 
-Global package-manager installation is also available:
+In an existing, initialized tracker with the host on your path, run `pm package install npm:@unbrained/pm-lint`. The `npm:` prefix selects the registry. A bare package name is treated as a local path. For a global SDK install, use `npm i -g @unbrained/pm-lint` or `bun add -g @unbrained/pm-lint`.
+
+## Try a finding
+
+In the new tracker created above, add a sample task without acceptance criteria. The first lint exits 1 with PML002. After adding criteria it exits 0.
 
 ```sh
-npm i -g @unbrained/pm-lint
-bun add -g @unbrained/pm-lint
+export PATH="$PWD/node_modules/.bin:$PATH"
+pm create --id sample --title 'Describe the expected behavior' --type Task --create-mode progressive
+pm lint --id sample --rule PML002 --json
+pm update sample --ac 'The report lists each selected item'
+pm lint --id sample --rule PML002 --json
 ```
 
-This extension exports an SDK and has no standalone executable. `npx @unbrained/pm-lint` and `bunx @unbrained/pm-lint` cannot run it directly; invoke the pm host instead:
-
-```sh
-npx --package @unbrained/pm-cli pm package install npm:@unbrained/pm-lint
-npx --package @unbrained/pm-cli pm lint
-
-bunx --bun --package @unbrained/pm-cli pm package install npm:@unbrained/pm-lint
-bunx --bun --package @unbrained/pm-cli pm lint
-```
-
-To test a local build instead of the published package, build a tarball in the
-package checkout:
-
-```sh
-npm ci
-npm run build
-npm pack
-```
-
-In a fresh directory outside any Git repository, install the host and initialize a tracker, then install the packed artifact (copy it into that directory first):
-
-```sh
-npm install @unbrained/pm-cli
-npx pm init lint-consumer --defaults --agent-guidance skip
-npx pm package install ./*.tgz
-npx pm lint --json
-```
-
-The same packed artifact works with `bun add` and `bunx --bun pm`. Other lint commands include:
+Other ways to run lint:
 
 ```sh
 pm lint rules --json
 pm lint --output-include item_id,rule,title,excerpt --output-budget 2000
 pm lint --rule PML002 --rule PML004 --fail-on warn
 pm lint --disable PML006 --severity error --type Feature --status open
-pm lint --id project-abcd --id project-efgh --since 2026-10-01
-pm --pm-path path/to/tracker/.agents/pm lint --json
+pm lint --id sample --since 2026-10-01
 ```
 
-`--rule`, `--disable` and `--id` are repeatable. `--rule` selects exactly those rules and can re-enable rules disabled in settings; `--disable` wins when both flags name the same rule. `--severity` overrides every enabled rule's severity. `--fail-on` defaults to `error` and is inclusive: `warn` fails on warnings and errors, `info` on every finding. `--since` selects items updated on or after a calendar date (UTC) or explicitly zoned ISO timestamp. Types match exact SDK metadata values. `--status` accepts comma-separated statuses and overrides each rule's default scope for the selected items. Item IDs must exist in the certified corpus.
+To select another tracker from the command line, pass its directory in `--pm-path`.
+
+`--rule`, `--disable` and `--id` are repeatable. `--rule` selects exactly those rules and can re-enable rules disabled in settings; `--disable` wins when both flags name the same rule. `--severity` overrides every enabled rule's severity. `--fail-on` defaults to `error` and is inclusive: `warn` fails on warnings and errors, `info` on every finding. `--since` selects items updated on or after a calendar date (UTC) or explicitly zoned ISO timestamp. Types match the names in `pm schema list`. `--status` accepts comma-separated status names or aliases and overrides each rule's default scope. Unknown types, statuses, and item IDs fail the command. Item IDs can omit the tracker prefix.
 
 The commands use the host renderer: TOON by default and global `--json` for automation. Every finding has `item_id`, `rule`, `severity`, `field`, `hint`, the item `title`, and an `excerpt` of the offending value trimmed to at most 160 characters. Missing-field findings use an empty excerpt. PML003 excerpts the first failing criterion; PML009 excerpts the unresolvable blocker reference. Treat diagnostic output as source context: it may contain private item text.
 
 `summary` counts findings for every rule and severity, including zeros. `scanned` is the selected item count; `corpus_count` and `complete_list` prove the entire tracker was read before selection. Lint never edits an item or records test results in the scanned tracker. Both `pm lint` and `pm lint rules` declare the SDK `read_output` contract, so host projection (`--output-include` / `--output-exclude`), row limits, output budgets and `--output-cursor` continuations apply. Bounded output can contain fewer rows than `count`; read the host truncation receipt and follow every cursor, or use `--output-budget unbounded --output-limit unbounded` for a full report. Exit status and summary describe the full evaluation even when rendered rows are bounded.
 
 `pm lint rules` lists each rule's code, default severity, default scope, field, description, hint and settings key.
+
+## MCP
+
+Start `pm-mcp` from the project with `PM_MCP_PROFILE=custom PM_MCP_TOOLS=pm_run`. Call `pm_run` with `{"action":"lint","options":{"rule":["PML002"],"id":["sample"]}}`. PM CLI 2026.12.29 exposes core item tools in its default profile. Enable `pm_run` to reach extension commands.
 
 ## Incremental complete lint
 
@@ -173,12 +146,16 @@ the Git tag history.
 
 Use a baseline to keep specific old findings visible while failing every new finding. Each finding now includes `rule_version`, a SHA-256 `source_digest` of its full canonical source item, and `disposition` (`new` or `debt`). Digests include all item metadata and full text, including text beyond the displayed excerpt. Any source-item change invalidates its acknowledgments; unrelated new items preserve existing debt. Rule semantics changes require a `RULE_VERSION` increment and invalidate older evidence.
 
+Try this with `jq` in the sample tracker. The first lint exits 1 and saves the observed evidence. Review the finding and its item before acknowledging it.
+
 ```sh
-pm lint --json --output-include item_id,rule,rule_version,source_digest
-# Copy one observed finding's identity, version and digest; review its full source.
+pm create --id debt-example --title 'Document a known gap' --type Task --create-mode progressive
+pm lint --id debt-example --rule PML002 --json > finding.json
 pm lint acknowledge --baseline lint-baseline.json \
-  --id project-abcd --rule PML002 --reason 'Legacy criteria debt; repair scheduled' \
-  --rule-version <observed-version> --source-digest <observed-sha256>
+  --id "$(jq -r '.findings[0].item_id' finding.json)" --rule PML002 \
+  --reason 'Legacy criteria debt scheduled for repair' \
+  --rule-version "$(jq -r '.findings[0].rule_version' finding.json)" \
+  --source-digest "$(jq -r '.findings[0].source_digest' finding.json)"
 pm lint --baseline lint-baseline.json --json
 pm lint --baseline lint-baseline.json \
   --output-include item_id,rule,disposition --output-budget 2000
@@ -204,7 +181,7 @@ pm lint witnesses --contract criterion-witnesses.json \
   --output-include item_id,criterion,state,citation --output-budget 2000
 ```
 
-The strict version 1 JSON contract contains `bindings`, each with `item_id`, exact
+Use `{"version":1,"bindings":[]}` to start a contract. The strict version 1 JSON contract contains `bindings`, each with `item_id`, exact
 `criterion` text, and a nonempty `witnesses` array. Unknown keys and duplicate
 item/criterion bindings refuse. Criteria use core's semicolon boundaries; exact
 text identity survives reordering and unrelated item edits. Every criterion
@@ -283,7 +260,7 @@ Linting, incremental checkpoints, rule listing, acknowledgment, baseline checks 
 
 Authoring rules skip terminal history by default. `non_terminal` and `active` cover unfinished statuses, including blocked and draft. PML010 uses statuses carrying the SDK registry's active or blocked roles. Scope restricts which items emit findings; hierarchy and duplicate context still use the complete corpus. A per-rule `scope` setting changes that default; explicit `--status` takes precedence over settings and evaluates every enabled rule on the named lifecycle. Rule-specific conditions still apply (for example, PML002 checks only work types and PML005 checks working or owned work). Working statuses carry the active role without default-open; custom status names retain those semantics.
 
-PML003 deliberately flags vague assertions rather than requiring every fragment to match a verb whitelist. `works`, `done`, `fixed`, `complete`, `ok`, `as expected`, `looks good`, `should work`, `TBD`, `N/A`, and `see description` are rejected, as are assertions identical to the title. Concrete examples such as `pm-cli-data.json regenerated`, `Any drifted snippet is corrected in all locales`, and `Publication and deployment state distinguished from candidate validation` pass. Semicolons and newlines delimit assertions; the first vague fragment produces one item-level finding. This conservative heuristic does not prove that an outcome is true or sufficiently specified.
+PML003 deliberately flags vague assertions rather than requiring every fragment to match a verb whitelist. `works`, `done`, `fixed`, `complete`, `ok`, `as expected`, `looks good`, `should work`, `TBD`, `N/A`, and `see description` are rejected, as are assertions identical to the title. Concrete examples such as `pm-cli-data.json regenerated`, `Any drifted snippet is corrected in all locales`, and `Publication and deployment state distinguished from candidate validation` pass. Semicolons and newlines delimit assertions; the first vague fragment produces one item-level finding. The short-fragment check uses English words. Review warnings on short criteria in other languages. A lint result does not verify the outcome itself.
 
 Each rule is individually configurable. Heuristics are authoring prompts and do not certify the truth of item evidence. PML010 uses the public SDK `analyzeDuplicateItems` capability on the certified active corpus. It preserves the SDK scorer and candidate-pair safety bound. The SDK caps output at 1,000 clusters; reaching that cap causes an error because complete duplicate findings cannot be proven. A refused SDK analysis fails the command rather than reporting a passing gate.
 
@@ -331,8 +308,8 @@ Measured public-data and adapter evidence is in the
 [validation report](docs/portable-rule-packs-validation.md).
 
 ```sh
-pm lint pack --pack examples/authoring-rules.json
-pm lint pack --pack examples/authoring-rules.json --json
+pm lint pack --pack ./node_modules/@unbrained/pm-lint/examples/authoring-rules.json
+pm lint pack --pack ./node_modules/@unbrained/pm-lint/examples/authoring-rules.json --json
 ```
 
 The strict version 1 contract is `{ "version": 1, "rules": [...] }`. Each rule
@@ -401,7 +378,7 @@ or network deployment. Pack semantics never inspect storage paths or invoke git.
 
 ## Conflicting rule-pack witnesses
 
-Run `pm lint conflicts --pack examples/conflicting-rules.json` (or add `--json`)
+Run `pm lint conflicts --pack ./node_modules/@unbrained/pm-lint/examples/conflicting-rules.json` (or add `--json`)
 before applying an organization policy. The typed `analyzeRulePack` SDK returns
 the smallest conflicting rule-ID set for required/forbidden tags, inclusive
 native priority ranges and text-length bounds. Rule ordering never changes
@@ -413,15 +390,9 @@ read. See the [grammar, example and exit contracts](docs/conflicting-rule-packs.
 and the shipped [conflicting pack](examples/conflicting-rules.json). These
 observational commands also work in plain directory trackers without git.
 
-## Without git
-
-All lint commands, baselines, witness validation and portable packs work in a
-plain tracker directory. No lint command requires a git repository. Package
-release changelog generation uses git tags separately from tracker linting.
-
 ## Minimal authoring repair previews
 
-`pm lint repair --id pm-example-abcd --json` returns one revision-bound patch
+`pm lint repair --id lint-consumer-sample --json` returns one revision-bound patch
 and explicit questions. `--revision <sha256>` refuses saved context after a
 source edit. TOON is the default; JSON uses the same compact receipt. A successful
 preview exits 0 even when questions remain. Typed refusals exit 2 with a code and
@@ -464,3 +435,7 @@ Changelog generation explicitly includes empty daily release windows. When a
 daily version tag has no qualifying tracker changes, its section says
 “No changes.” Current in-progress fixes remain under Unreleased until their
 release window is selected.
+
+## Try a packed build
+
+In the package checkout, run `npm ci`, `npm run build`, then `npm pack`. Copy the archive into a fresh consumer directory. Install the host and archive with npm or Bun, initialize a tracker, and activate `./node_modules/@unbrained/pm-lint` as shown above. You can also activate the archive directly with `pm package install ./*.tgz` when the directory contains just that archive.
