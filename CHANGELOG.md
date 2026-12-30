@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Other
+
+- Make the first pm-lint workflow reproducible ([pm-lint-first-use](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/tasks/pm-lint-first-use.toon))
+
 ### Dependencies
 
 - Bump the pm-toolchain group with 3 updates ([#199](https://github.com/unbraind/pm-lint/pull/199))
