@@ -68,7 +68,11 @@ Start `pm-mcp` from the project with `PM_MCP_PROFILE=custom PM_MCP_TOOLS=pm_run`
 
 ```bash
 pm lint incremental --state lint.local.json --rebuild --json
-# After editing an item:
+```
+
+After editing an item, run the incremental scan again.
+
+```bash
 pm lint incremental --state lint.local.json --json
 ```
 
@@ -146,11 +150,16 @@ the Git tag history.
 
 Use a baseline to keep specific old findings visible while failing every new finding. Each finding now includes `rule_version`, a SHA-256 `source_digest` of its full canonical source item, and `disposition` (`new` or `debt`). Digests include all item metadata and full text, including text beyond the displayed excerpt. Any source-item change invalidates its acknowledgments; unrelated new items preserve existing debt. Rule semantics changes require a `RULE_VERSION` increment and invalidate older evidence.
 
-Try this with `jq` in the sample tracker. The first lint exits 1 and saves the observed evidence. Review the finding and its item before acknowledging it.
+Try this with `jq` in the sample tracker. The first lint exits 1 and saves the observed evidence.
 
 ```sh
 pm create --id debt-example --title 'Document a known gap' --type Task --create-mode progressive
 pm lint --id debt-example --rule PML002 --json > finding.json
+```
+
+Review the finding and its item before acknowledging it.
+
+```bash
 pm lint acknowledge --baseline lint-baseline.json \
   --id "$(jq -r '.findings[0].item_id' finding.json)" --rule PML002 \
   --reason 'Legacy criteria debt scheduled for repair' \
