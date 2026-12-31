@@ -68,9 +68,10 @@ Start `pm-mcp` from the project with `PM_MCP_PROFILE=custom PM_MCP_TOOLS=pm_run`
 
 ```bash
 pm lint incremental --state lint.local.json --rebuild --json
-# After editing an item:
 pm lint incremental --state lint.local.json --json
 ```
+
+Run the second command after editing an item.
 
 The first scan requires `--rebuild`. Later scans retain the **complete** result,
 including findings on unchanged items. Each rule/item pair records its declared
