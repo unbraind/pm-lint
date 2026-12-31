@@ -185,12 +185,13 @@ that prose establishes support. Core SDK criteria parsing and certified complete
 reads apply to every lifecycle status, including closed and canceled items.
 
 ```sh
+printf '%s\n' '{"version":1,"bindings":[]}' > criterion-witnesses.json
 pm lint witnesses --contract criterion-witnesses.json --json
 pm lint witnesses --contract criterion-witnesses.json \
   --output-include item_id,criterion,state,citation --output-budget 2000
 ```
 
-Use `{"version":1,"bindings":[]}` to start a contract. The strict version 1 JSON contract contains `bindings`, each with `item_id`, exact
+An empty contract is the start: the command lists every criterion as `missing` and exits with 1 until each has a witness. The strict version 1 JSON contract contains `bindings`, each with `item_id`, exact
 `criterion` text, and a nonempty `witnesses` array. Unknown keys and duplicate
 item/criterion bindings refuse. Criteria use core's semicolon boundaries; exact
 text identity survives reordering and unrelated item edits. Every criterion
@@ -320,6 +321,8 @@ Measured public-data and adapter evidence is in the
 pm lint pack --pack ./node_modules/@unbrained/pm-lint/examples/authoring-rules.json
 pm lint pack --pack ./node_modules/@unbrained/pm-lint/examples/authoring-rules.json --json
 ```
+
+The command exits with 1 when an item breaks a rule of severity `error`; warnings alone exit with 0.
 
 The strict version 1 contract is `{ "version": 1, "rules": [...] }`. Each rule
 requires `id`, `field`, `predicate`, `severity`, `explanation`, and `remedy`.
