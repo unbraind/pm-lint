@@ -28,6 +28,24 @@ all authoritative names and bytes before/after. A separate disposable derivative
 receives one SDK title edit and is compared with a fresh scan. SDK caches remain
 disposable and are excluded from the authoritative fingerprint.
 
+## Rebuild on a history-heavy tracker
+
+With pm 2027.1.1 and a disposable copy of the public pm-cli tracker, a rebuild
+scanned 3,688 items and reported 40 findings after reading 89,246 events across
+91 SDK calls. The default-budget invocation took 87.25 seconds and returned the
+lint-findings exit code. The unbounded-budget invocation reached a 100-second
+timeout.
+
+A 40-second Node CPU profile sampled 24 seconds in pm's history fingerprinting,
+including file reads and hashing. Calling the pm SDK event reader directly
+took 6.63 seconds for eight 1,000-event pages without loading the linter. The
+reader checks the history bytes against its index on each page. The rebuild
+already requests the largest supported page and checks the event tail before
+publishing. The call-count test guards against adding per-item event calls
+when the item corpus grows and the event count stays fixed.
+
+## Scale and correctness checks
+
 The 10,000-item fixture uses native SDK serialization for seeding and the SDK for
 the title edit and all reads. It asserts complete result equality and exact
 per-rule predicate counts. Performance figures include complete reads and SDK

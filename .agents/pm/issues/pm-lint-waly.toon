@@ -1,0 +1,21 @@
+id: pm-lint-waly
+title: Profile incremental lint rebuilds on large trackers
+description: "Measure rebuild with both host budgets. Preserve complete findings, checkpoint bytes, event accounting, and publication checks while addressing measured package work."
+type: Issue
+status: in_progress
+priority: 2
+tags: []
+created_at: "2027-01-01T17:09:51.711Z"
+updated_at: "2027-01-01T17:17:10.312Z"
+author: codex-agent
+comments[3]{created_at,author,text}:
+  "2027-01-01T17:09:56.095Z",codex-agent,"Profile the packed rebuild in an isolated copy. The scan consumes the SDK event stream, reads complete rows, and checks current revisions before publishing. Measure these boundaries independently before changing the implementation."
+  "2027-01-01T17:15:53.880Z",codex-agent,"A Node CPU profile attributes 24 of 40 sampled seconds to pm history stream fingerprinting. The index checks all history bytes again for each page. A direct SDK run without lint took 6.63 seconds for eight 1,000-event pages. Default rebuild completed in 87.25 seconds with 3,688 items, 40 findings, 89,246 events and 91 calls. The unbounded invocation exceeded 100 seconds. Keep the existing maximum-size paging and publication checks, document the host cost, and guard against per-item page reads."
+  "2027-01-01T17:17:08.601Z",codex-agent,"The incremental test file passed 10 of 10. Typecheck, lint, duplication, docstrings, and identity checks pass. Both npm-packed versions have byte-identical runtime files and produced identical stdout, stderr, exit status, and checkpoint bytes with each budget in a fixed-clock tracker. The new real SDK regression bounds rebuild calls to one event page and one tail check on a 301-item tracker with one page of history. Orchestrator verification and the host performance finding remain open."
+files[1]{path,scope}:
+  test/incremental.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  npm run build && node --test test/incremental.test.ts,project,240,codex-agent,"2027-01-01T17:16:01.963Z",local_mutation,fix/large-trackers
+docs[1]{path,scope}:
+  docs/incremental-validation.md,project
+body: ""
