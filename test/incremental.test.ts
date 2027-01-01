@@ -258,6 +258,24 @@ test('SDK pagination and saved-anchor verification cross real thousand-event bou
   assert.deepEqual(update.result, await lintItems(client, pmRoot));
 });
 
+test('guards the existing rebuild page count as unrelated items grow', async t => {
+  const { client, root, pmRoot } = await tracker(t);
+  const base = (await client.create({ title: 'Measure real history page reads', type: 'Task' })).item;
+  for (let index = 0; index < 300; index++) {
+    const metadata = { ...base, id: `lint-test-observed-${index}`, title: `Unrelated observation ${index}` };
+    await writeFile(getItemPath(pmRoot, metadata.type, metadata.id), serializeItemDocument({ metadata, body: '' }));
+  }
+  const source = filesystemLintSource(pmRoot);
+  const reads = t.mock.method(source, 'events');
+  const result = await lintIncrementalFile(source, join(root, 'lint.local.json'), true);
+  assert.equal(result.result.corpus_count, 301);
+  assert.ok(result.checkpoint.cursor);
+  assert.deepEqual(reads.mock.calls.map(call => call.arguments[0]), [
+    { since: undefined, limit: 1000 },
+    { since: result.checkpoint.cursor.value, limit: 1000 },
+  ]);
+});
+
 test('10000-item title edit evaluates only affected pairs and declared globals', { timeout: testTime(180000) }, async t => {
   const { client, pmRoot } = await tracker(t);
   const base = (await client.create({ title: 'Seed isolated scale corpus', type: 'Task', acceptanceCriteria: 'The command returns an observable result', unset: ['parent', 'goal', 'objective', 'sprint', 'release'], clearDeps: true })).item;

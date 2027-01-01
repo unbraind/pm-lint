@@ -9,9 +9,12 @@
 ### Other
 
 - Move to Babel 8 ([pm-lint-babel-8](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-babel-8.toon))
+- Profile incremental lint rebuilds on large trackers ([pm-lint-waly](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-waly.toon))
 
 ### Dependencies
 
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#216](https://github.com/unbraind/pm-lint/pull/216))
+- Bump the pm-github-workflows group with 2 updates ([#215](https://github.com/unbraind/pm-lint/pull/215))
 - Bump @eslint-community/regexpp ([#211](https://github.com/unbraind/pm-lint/pull/211))
 
 ## 2027.1.1 - 2027-01-01
