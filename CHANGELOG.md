@@ -1,5 +1,12 @@
 # Changelog · [npm delivery records for 2026.11.5 and 2026.10.13](https://github.com/unbraind/pm-lint/blob/main/docs/npm-release-records.md)
 
+## 2027.1.1 - 2027-01-01
+
+### Dependencies
+
+- Bump jscpd ([#205](https://github.com/unbraind/pm-lint/pull/205))
+- Bump minimatch from 11.0.12 to 11.0.31 ([#204](https://github.com/unbraind/pm-lint/pull/204))
+
 ## 2026.12.31 - 2026-12-31
 
 ### Dependencies
