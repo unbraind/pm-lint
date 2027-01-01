@@ -6,13 +6,10 @@
 
 - Find linked tests that run nothing ([pm-lint-linked-test-names](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/features/pm-lint-linked-test-names.toon))
 
-### Fixed
-
-- Profile incremental lint rebuilds on large trackers ([pm-lint-waly](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-waly.toon))
-
 ### Other
 
 - Move to Babel 8 ([pm-lint-babel-8](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-babel-8.toon))
+- Profile incremental lint rebuilds on large trackers ([pm-lint-waly](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-waly.toon))
 
 ### Dependencies
 
