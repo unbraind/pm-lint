@@ -152,7 +152,7 @@
     "minTokens": 50
   },
   "dependencies": {
-    "@eslint-community/regexpp": "4.12.2",
+    "@eslint-community/regexpp": "4.12.4",
     "@toon-format/toon": "4.4.0",
     "@babel/parser": "7.29.21"
   },
