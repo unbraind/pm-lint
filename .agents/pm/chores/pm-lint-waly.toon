@@ -6,7 +6,7 @@ status: closed
 priority: 2
 tags: []
 created_at: "2027-01-01T17:09:51.711Z"
-updated_at: "2027-01-01T18:57:32.670Z"
+updated_at: "2027-01-01T19:22:45.497Z"
 closed_at: "2027-01-01T18:57:32.653Z"
 completed_at: "2027-01-01T18:57:32.653Z"
 author: codex-agent
@@ -25,5 +25,5 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   npm run build && node --test test/incremental.test.ts,project,240,codex-agent,"2027-01-01T17:16:01.963Z",local_mutation,fix/large-trackers
 docs[1]{path,scope}:
   docs/incremental-validation.md,project
-close_reason: "A rebuild of 3,688 items reads 89,246 events in 91 pages, which is the largest page size. Most of the time is in pm, which hashes the whole history for each page."
+close_reason: "A rebuild of 3,688 items reads 89,246 events with 91 calls: 90 pages of 1,000 events, the largest page size, and one check of the tail. Most of the time is in pm, which hashes the whole history for each call."
 body: ""
