@@ -81,6 +81,10 @@ test('PML011 extracts syntax-aware titles from Node and Bun with aliases and nes
     ['outer'], ['outer adds "numbers"'], ['adds "numbers"'], ['outer nested'], ['nested'],
     ['outer nested supports π'], ['supports π'], ['generated ', ' report'],
   ]);
+  assert.deepEqual(readTestTitles("import { test, describe } from 'node:test'; describe(' outer', () => test('inner ')); test(' standalone'); test('trailing ');", 'node'), [
+    ['outer'], [' outer'], ['outer inner'], ['inner '], ['standalone'], [' standalone'], ['trailing'], ['trailing '],
+  ]);
+  assert.equal(readTestTitles("import test from 'node:test'; test('', customCallback);", 'node'), undefined);
   assert.deepEqual(readTestTitles("import * as b from 'bun:test'; b.test.describe('colors', () => b.it('red', () => {}));", 'bun'), [['colors red']]);
   assert.deepEqual(readTestTitles("import { test } from 'node:test'; test('compatibility');", 'bun'), [['compatibility']]);
   assert.deepEqual(readTestTitles("const { test: check, describe, ...rest } = require('node:test'); const t = require('node:test'); describe('scope', () => { check('works', () => {}); t('runs', () => {}); });", 'node'), [['scope'], ['scope works'], ['works'], ['scope runs'], ['runs']]);
@@ -260,6 +264,15 @@ test('PML011 agrees with real Node and Bun when no named test executed', async t
     assert.match(positive.stdout, /BODY EXECUTED/);
     t.diagnostic(`${runner} exit=${result.status} ${output.split('\n').filter(line => /✔|pass 1|matched 0 tests/.test(line)).join(' ')}`);
   }
+  await writeFile(join(root, 'padded.test.mjs'), "import { test, describe } from 'node:test'; describe(' outer', () => test('inner ', () => console.log('PADDED EXECUTED')));");
+  const { item } = await client.create({ type: 'Task', title: 'Verify trimmed Node test titles', test: ["command=node --test --test-name-pattern='^outer inner$' padded.test.mjs,scope=project"] });
+  const result = await lintItems(client, pmRoot, { rule: ['PML011'], id: [item.id] }, undefined, root);
+  assert.equal(result.count, 0);
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const padded = spawnSync(process.execPath, ['--test', '--test-name-pattern=^outer inner$', 'padded.test.mjs'], { cwd: root, env, encoding: 'utf8' });
+  assert.equal(padded.status, 0, padded.stderr);
+  assert.match(padded.stdout, /PADDED EXECUTED/);
 });
 
 test('PML011 caches source reads and stays silent when reads are replaced or interrupted', async t => {

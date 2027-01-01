@@ -113,8 +113,17 @@ export function readTestTitles(source: string, runner: Exclude<TestRunner, 'pyte
           const parts = titleParts(node.arguments[0], call.each);
           if (!parts || call.uncertain || call.binding === 'namespace' || call.binding === 'context') { uncertain = true; return; }
           const full = parent === undefined ? parts : joinTitle(parent, parts);
-          if (call.binding === 'test' || runner === 'node') titles.push(full);
-          if (parent !== undefined && runner === 'node') titles.push(parts);
+          if (runner === 'node') {
+            // Node also matches the trimmed full name. An empty name falls
+            // back to the callback name, which can be a runtime value.
+            if (parts.length === 1 && parts[0] === '') { uncertain = true; return; }
+            const normalized = full.slice();
+            const last = normalized.length - 1;
+            normalized[0] = normalized[0].trimStart();
+            normalized[last] = normalized[last].trimEnd();
+            titles.push(normalized);
+            if (parent !== undefined || normalized[0] !== parts[0] || normalized[last] !== parts[last]) titles.push(parts);
+          } else if (call.binding === 'test') titles.push(full);
           for (const argument of node.arguments) {
             if (argument.type !== 'ArrowFunctionExpression' && argument.type !== 'FunctionExpression') continue;
             const nested = new Map(scope);
