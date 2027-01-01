@@ -15,14 +15,21 @@ updates:
         patterns:
           - "@unbrained/pm-cli"
           - "pm-*"
+      # The parser and its types only compile together with the same major version,
+      # and one is a runtime and the other a development dependency. No update-types
+      # filter, so a new major version arrives in one pull request too.
+      babel:
+        patterns:
+          - "@babel/*"
       dependencies:
-        # Every other npm dependency, disjoint from pm-toolchain, so a pm
-        # package can never be bumped here (and capped by update-types).
+        # Every npm dependency outside pm-toolchain and babel, so neither group's
+        # packages can be bumped here (and capped by update-types).
         patterns:
           - "*"
         exclude-patterns:
           - "@unbrained/pm-cli"
           - "pm-*"
+          - "@babel/*"
         update-types:
           - "minor"
           - "patch"

@@ -1,0 +1,23 @@
+id: pm-lint-babel-8
+title: Move to Babel 8
+description: "@babel/parser and @babel/types only compile together with the same major version. Dependabot sent them in two pull requests (212 and 213), and both failed in typecheck. Lift both together and group all @babel packages."
+type: Chore
+status: closed
+priority: 2
+tags: []
+created_at: "2027-01-01T13:59:29.897Z"
+updated_at: "2027-01-01T14:22:25.418Z"
+closed_at: "2027-01-01T14:11:58.615Z"
+completed_at: "2027-01-01T14:11:58.615Z"
+author: claude-orchestrator
+acceptance_criteria: "One Babel version is installed, PML011 reads the same titles as before, and Dependabot sends @babel packages in one pull request."
+resolution: "@babel/parser and @babel/types move together, and a Dependabot group keeps all @babel packages in one pull request, major versions included."
+expected_result: PML011 reads the same titles.
+actual_result: "Identical output for the sample; typecheck, lint and the 16 linked test, package and caller tests pass."
+files[4]{path,scope}:
+  .github/dependabot.yml,project
+  package-lock.json,project
+  package.json,project
+  README.md,project
+close_reason: "All @babel packages are on major version 8. The old and the new parser read the same 3,828 titles from a sample of 531 test files of 42 projects, without an error. The parser also runs on Node 23.11, 24.0 and 24.10, where npm shows an engine warning."
+body: ""
