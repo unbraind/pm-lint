@@ -22,8 +22,8 @@ updates:
         patterns:
           - "@babel/*"
       dependencies:
-        # Every other npm dependency, disjoint from pm-toolchain, so a pm
-        # package can never be bumped here (and capped by update-types).
+        # Every npm dependency outside pm-toolchain and babel, so neither group's
+        # packages can be bumped here (and capped by update-types).
         patterns:
           - "*"
         exclude-patterns:
