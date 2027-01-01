@@ -1,5 +1,5 @@
-import { parse } from 'babel-parser';
-import type { Node } from 'babel-types';
+import { parse } from '@babel/parser';
+import type { Node } from '@babel/types';
 import type { TestRunner } from './test-command.ts';
 
 /** A test title represented by literal fragments separated by arbitrary runtime text. */
