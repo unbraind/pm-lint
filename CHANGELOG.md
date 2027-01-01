@@ -6,6 +6,8 @@
 
 - Find linked tests that run nothing ([pm-lint-linked-test-names](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/features/pm-lint-linked-test-names.toon))
 
+## 2027.1.1 - 2027-01-01
+
 ### Dependencies
 
 - Bump jscpd ([#205](https://github.com/unbraind/pm-lint/pull/205))
