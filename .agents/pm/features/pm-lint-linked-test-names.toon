@@ -6,14 +6,15 @@ status: in_progress
 priority: 1
 tags[1]: "gh:unbraind/pm-cli#1960"
 created_at: "2027-01-01T05:21:12.638Z"
-updated_at: "2027-01-01T06:00:03.667Z"
+updated_at: "2027-01-01T06:10:39.875Z"
 author: codex-agent
 acceptance_criteria: Detect missing files and unmatched name alternatives without executing commands; Honor scope and recheck source changes on incremental runs; Verify runner parity and packed CLI behavior
-comments[4]{created_at,author,text}:
+comments[5]{created_at,author,text}:
   "2027-01-01T05:21:18.304Z",codex-agent,"Trace the native rule, scope, and cache contracts before adding conservative linked-test inspection. Verify runner parity and review findings on copied public packages."
   "2027-01-01T05:35:19.327Z",codex-agent,PML011 uses the existing lifecycle scope and rule flags. The packed CLI reports the stale Node filter in a plain directory. Real Node reports a file-level pass and Bun reports zero matches for the same stale name. Incremental scans refresh source observations independently of SDK history events.
   "2027-01-01T05:53:06.213Z",codex-agent,"PML011 proof: 11 focused tests passed, including real Node and Bun runs, scope and baseline checks, and source-only incremental changes. All four new source modules reached 100% statements, branches, functions and lines. Packed npm and Bun acceptance passed. All-status scans of copied pm-vcs, pm-slack and pm-graph found 7, 2 and 1 warnings respectively. Reviewed all 10 and confirmed each. Tracker hashes stayed identical. The largest measured warm overhead for 1,000 items and 300 files was 1.256 seconds. The existing thousand-event pagination test passed on retry with the harness timeout scale."
   "2027-01-01T06:00:03.667Z",codex-agent,A real Node run confirmed that name filters match trimmed full titles and that an empty title may inherit the callback name. The follow-up tests preserve padded title matches and leave runtime-derived fallback names undiagnosed.
+  "2027-01-01T06:10:39.875Z",codex-agent,"Addressed the review findings on internal symlinks, exact Jest file arguments, native Bun paths, independent regex branches, bounded filters, template suffixes, JSX transforms, and lexical shadowing. Retained Node suite matching after confirming child bodies execute, and kept fresh per-scan filesystem observations. All 11 linked tests passed with 100% in all four coverage dimensions for the new modules. The new packed artifact reproduced all 10 correct findings without changing the audit trackers. The largest warm benchmark increase at the reviewed head was 396 ms."
 files[7]{path,scope}:
   src/engine.ts,project
   src/incremental.ts,project

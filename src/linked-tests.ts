@@ -37,12 +37,13 @@ function inside(root: string, path: string): boolean {
 /** ENOENT is conclusive only when the closest existing ancestor stays in the project. */
 function absent(root: string, path: string): boolean {
   try {
-    // lstat distinguishes a dangling link from a missing component.
-    return !lstatSync(path).isSymbolicLink() && inside(root, realpathSync(path));
+    lstatSync(path);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT' || path === root) return false;
     return absent(root, dirname(path));
   }
+  // An existing link can lead to an internal directory or to an unavailable target.
+  try { return inside(root, realpathSync(path)); } catch { return false; }
 }
 
 /** Open each canonical source once and close its descriptor after the bounded read. */

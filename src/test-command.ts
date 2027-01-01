@@ -1,3 +1,5 @@
+import { isAbsolute, sep } from 'node:path';
+
 /** Split literal shell words and && chains without expanding or executing anything. */
 export function splitTestCommand(command: string): string[][] | undefined {
   const segments: string[][] = [];
@@ -105,6 +107,7 @@ function readInvocation(words: string[]): TestInvocation | undefined {
   const patterns: string[] = [];
   let options = true;
   let exactFiles = true;
+  let jestExact = false;
   let nodeTest = false;
   for (let i = 0; i < args.length; i++) {
     const value = args[i];
@@ -112,6 +115,7 @@ function readInvocation(words: string[]): TestInvocation | undefined {
     if (options && value.startsWith('-')) {
       if (SWITCH_OPTIONS[runner].includes(value)) {
         if (value === '--test') nodeTest = true;
+        if (value === '--runTestsByPath') jestExact = true;
         continue;
       }
       const eq = value.indexOf('=');
@@ -131,10 +135,12 @@ function readInvocation(words: string[]): TestInvocation | undefined {
     const file = fileOperand(runner, value);
     if (file === undefined) { exactFiles = false; continue; }
     // Bun treats bare operands as substring filters over discovered files.
-    if (runner === 'bun' && !/^(?:\.\.?\/|\/)/.test(file)) { exactFiles = false; continue; }
+    if (runner === 'bun' && !isAbsolute(file) && !file.startsWith('./') && !file.startsWith('.' + sep)) { exactFiles = false; continue; }
     files.push(file);
   }
-  return runner === 'node' && !nodeTest ? undefined : { runner, files, patterns, exactFiles };
+  if (runner === 'node' && !nodeTest) return undefined;
+  if (runner === 'jest' && !jestExact) return { runner, files: [], patterns, exactFiles: false };
+  return { runner, files, patterns, exactFiles };
 }
 
 const CHANGES_SHELL = /^(?:cd|pushd|popd|export|unset|set|source|\.|eval|alias|exec)$/;

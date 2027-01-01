@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { filesystemLintSource, lintIncremental, RULE_DEPENDENCIES, RULE_VERSION, sourceDigest } from '../index.ts';
 import { acknowledgeFinding } from '../src/baseline.ts';
@@ -49,6 +49,10 @@ test('PML011 distinguishes runner flags, exact file arguments and script forward
   assert.deepEqual(testInvocations('timeout', () => undefined), []);
   assert.equal(testInvocations('npm run-script verify -- ./one.test.ts', name => commands.get(name))[0].runner, 'vitest');
   assert.equal(testInvocations('bun test bare.test.ts', () => undefined)[0].exactFiles, false);
+  assert.deepEqual(testInvocations('jest -t absent missing.test.js', () => undefined)[0], { runner: 'jest', files: [], patterns: ['absent'], exactFiles: false });
+  for (const path of [resolve('test', 'proof.test.ts'), `.${sep}test${sep}proof.test.ts`]) {
+    assert.deepEqual(testInvocations(`bun test '${path}'`, () => undefined)[0].files, [path]);
+  }
   assert.equal(testInvocations("node --test 'test/*.ts' test", () => undefined)[0].exactFiles, false);
   for (const command of ['npm run recursive --', 'npm run missing', 'npm run verify arg', 'cd somewhere && node --test a.js', 'MODE=ci && node --test a.js', 'timeout invalid node --test a.js', 'node a.js', 'bun run test', 'jest --unknown a.js', 'jest -t', 'jest --config=config.js a.js', 'node --test $FILE']) {
     assert.deepEqual(testInvocations(command, name => commands.get(name)), [], command);
@@ -95,6 +99,26 @@ test('PML011 reads Vitest and Jest table titles and declines uncertain registrat
   assert.deepEqual(readTestTitles("export const t = require('bun:test'); t.each([1])(`keeps %d`, () => {});", 'bun'), [['keeps ', '']]);
   assert.deepEqual(readTestTitles("import { test as spec } from '@jest/globals'; spec.concurrent('keeps test', () => {});", 'jest'), [['keeps test']]);
   assert.deepEqual(readTestTitles("const test = custom(); test('fake'); it('real');", 'jest'), [['real']]);
+  assert.deepEqual(readTestTitles("const element = <div />; test('real', () => element);", 'jest', 'example.test.js'), [['real']]);
+  assert.deepEqual(readTestTitles("const element = <div />; test('real', () => element);", 'vitest', 'example.test.js'), [['real']]);
+  assert.deepEqual(readTestTitles(`
+    import { test, describe } from 'node:test';
+    function unrelated({ call: test = custom }) { test('wrong'); }
+    const aliases = { handler([, ...[test]]) { test('wrong'); } };
+    describe('outer', () => {
+      {
+        const { run: test } = fake;
+        test('wrong');
+      }
+      {
+        class test {}
+        test('wrong');
+      }
+      test('real', () => {});
+    });
+  `, 'node'), [['outer'], ['outer real'], ['real']]);
+  assert.deepEqual(readTestTitles("export function test() {} test('wrong'); it('real');", 'jest'), [['real']]);
+  assert.deepEqual(readTestTitles("const { test } = fake; test('wrong'); it('real');", 'jest'), [['real']]);
   for (const source of ["test('unterminated", 'const s = "test(\\"fake\\")";', 'test(name, () => {});', "test[modifier]('computed');", 'register(test);', 'const alias = test; alias(name);', "import * as j from '@jest/globals'; j('test');"]) {
     assert.equal(readTestTitles(source, 'jest'), undefined, source);
   }
@@ -119,7 +143,12 @@ test('PML011 honors runner regex syntax, escaped alternatives, flags and templat
   assert.deepEqual(unmatchedTestPatterns('^(?:FOO) case$', true, [['foo ', ' case']]), ['^(?:FOO) case$']);
   assert.deepEqual(unmatchedTestPatterns('[', false, titles), []);
   assert.deepEqual(unmatchedTestPatterns('/x/bad', true, titles), []);
-  assert.deepEqual(unmatchedTestPatterns('^(a+)+$', false, [['a'.repeat(60) + 'b']]), []);
+  assert.deepEqual(unmatchedTestPatterns('^(foo|bar) (x|y)$', false, [['foo x']]), ['bar', 'y']);
+  assert.deepEqual(unmatchedTestPatterns('^generated .* deleted$', false, [['generated ', ' report']]), ['^generated .* deleted$']);
+  assert.deepEqual(unmatchedTestPatterns('^generated example deleted$', false, [['generated ', ' report']]), ['^generated example deleted$']);
+  assert.deepEqual(unmatchedTestPatterns('^foo( end)$', false, [['foo', ' end']]), []);
+  assert.deepEqual(unmatchedTestPatterns('x'.repeat(4097), false, titles), []);
+  assert.deepEqual(unmatchedTestPatterns(Array.from({ length: 129 }, (_entry, index) => `name${index}`).join('|'), false, titles), []);
   assert.equal(closestTestTitle('^subtracts numbers$', [['unrelated'], ['adds numbers'], ['addition suite adds numbers']]), 'adds numbers');
 });
 
@@ -178,6 +207,7 @@ test('PML011 stays silent on uncertain paths, oversized files and external track
   await writeFile(join(root, 'invalid.test.ts'), Buffer.from([255]));
   await writeFile(join(root, 'big.test.ts'), ' '.repeat(2 * 1024 * 1024 + 1));
   await symlink(outside, join(root, 'external'));
+  await symlink(join(root, 'test.directory'), join(root, 'inside'));
   await symlink(join(outside, 'missing.test.ts'), join(root, 'dangling.test.ts'));
   await symlink(join(root, 'dynamic.test.ts'), join(root, 'alias.test.ts'));
   const commands = [
@@ -194,6 +224,7 @@ test('PML011 stays silent on uncertain paths, oversized files and external track
   const { item } = await client.create({ type: 'Task', title: 'Leave unresolvable links silent', test: [...commands.map(command => `command=${command},scope=project`), 'command=true,path=global.ts,scope=global', 'command=node --test isolated.ts,scope=project,workspace_context_mode=isolated'] });
   const inspect = linkedTestInspector(root, pmRoot)!;
   assert.deepEqual(inspect(item).diagnostics, []);
+  assert.deepEqual(inspect({ ...item, tests: [{ command: 'node --test inside/missing.test.ts', scope: 'project' }] }).diagnostics.map(row => row.excerpt), ['inside/missing.test.ts']);
   const rule = RULES.find(entry => entry.code === 'PML011')!;
   const context = { items: [item], now: Date.now(), parameters: {}, duplicateIds: new Set<string>() };
   assert.equal(rule.check(item, context), false);
@@ -270,9 +301,11 @@ test('PML011 agrees with real Node and Bun when no named test executed', async t
   assert.equal(result.count, 0);
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const padded = spawnSync(process.execPath, ['--test', '--test-name-pattern=^outer inner$', 'padded.test.mjs'], { cwd: root, env, encoding: 'utf8' });
-  assert.equal(padded.status, 0, padded.stderr);
-  assert.match(padded.stdout, /PADDED EXECUTED/);
+  for (const pattern of ['^outer inner$', '^outer$']) {
+    const padded = spawnSync(process.execPath, ['--test', `--test-name-pattern=${pattern}`, 'padded.test.mjs'], { cwd: root, env, encoding: 'utf8' });
+    assert.equal(padded.status, 0, padded.stderr);
+    assert.match(padded.stdout, /PADDED EXECUTED/);
+  }
 });
 
 test('PML011 caches source reads and stays silent when reads are replaced or interrupted', async t => {

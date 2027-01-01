@@ -270,13 +270,15 @@ Jest and pytest. It recognizes Node and Bun `--test-name-pattern`, Bun
 `-t`, and Vitest and Jest `-t` or `--testNamePattern`. It reads pytest
 `-k` for file existence only. Node also accepts `/pattern/flags` and lint
 ignores `--test-skip-pattern`. Use a `./` prefix for Bun file arguments
-so Bun treats them as paths. Nested suite names are joined with spaces.
+so Bun treats them as paths. Use Jest’s `--runTestsByPath` for exact file
+arguments. Nested suite names are joined with spaces.
 
 Lint handles literal shell words, `&&`, environment assignments, `timeout`,
 `npx` and `npm run … --`. It never executes a command. Unresolved glob or
 directory arguments, shell expansion and dynamically computed test titles
 can leave a command undiagnosed. Template literal substitutions are treated
 as wildcards. The rule reads each source file once per scan, up to 2 MiB.
+It inspects filters up to 4,096 UTF-16 code units and 128 alternatives.
 
 Project-scoped links resolve from the source workspace identified by the host.
 This works in a plain directory without Git. PML011 stays silent if the host

@@ -58,6 +58,37 @@ function children(node: Node): Node[] {
   return Object.values(node).flat().filter(/** Babel represents syntax nodes with a string type. */ (value): value is Node => typeof value?.type === 'string');
 }
 
+/** Collect the identifiers declared by a binding pattern, excluding defaults and property keys. */
+function boundNames(node: Node | null): string[] {
+  switch (node?.type) {
+    case 'Identifier': return [node.name];
+    case 'AssignmentPattern': return boundNames(node.left);
+    case 'RestElement': return boundNames(node.argument);
+    case 'ObjectProperty': return boundNames(node.value);
+    case 'ObjectPattern': return node.properties.flatMap(boundNames);
+    case 'ArrayPattern': return node.elements.flatMap(boundNames);
+    default: return [];
+  }
+}
+
+/** Hide names redeclared by a nested function or a lexical block. */
+function shadowedBindings(scope: ReadonlyMap<string, Binding>, bindings: readonly Node[]): ReadonlyMap<string, Binding> {
+  const hidden = bindings.flatMap(boundNames);
+  if (!hidden.some(/** Copy the map only when a runner binding is affected. */ name => scope.has(name))) return scope;
+  const local = new Map(scope);
+  for (const name of hidden) local.delete(name);
+  return local;
+}
+
+/** Collect declarations whose bindings apply to the entire current block. */
+function blockBindings(block: Extract<Node, { type: 'BlockStatement' }>): Node[] {
+  return block.body.flatMap(/** Keep only declarations that introduce local names. */ statement => {
+    if (statement.type === 'VariableDeclaration') return statement.declarations.map(/** Use the binding pattern, excluding the initializer. */ declaration => declaration.id);
+    if ((statement.type === 'FunctionDeclaration' || statement.type === 'ClassDeclaration') && statement.id) return [statement.id];
+    return [];
+  });
+}
+
 /** Match a CommonJS require of the active runner, without running it. */
 function isRunnerRequire(node: Node | null | undefined, modules: readonly string[]): boolean {
   return node?.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'require' &&
@@ -78,12 +109,11 @@ function readBindings(program: ReturnType<typeof parse>['program'], runner: keyo
         else bindings.delete(specifier.local.name);
       }
     }
+    if ((statement?.type === 'FunctionDeclaration' || statement?.type === 'ClassDeclaration') && statement.id) bindings.delete(statement.id.name);
     if (statement?.type === 'VariableDeclaration') {
       for (const { id, init } of statement.declarations) {
-        if (id.type === 'Identifier') {
-          if (isRunnerRequire(init, modules)) bindings.set(id.name, 'test');
-          else bindings.delete(id.name);
-        }
+        for (const name of boundNames(id)) bindings.delete(name);
+        if (id.type === 'Identifier' && isRunnerRequire(init, modules)) bindings.set(id.name, 'test');
         if (id.type === 'ObjectPattern' && isRunnerRequire(init, modules)) {
           for (const property of id.properties) {
             if (property.type !== 'ObjectProperty' || property.key.type !== 'Identifier' || property.value.type !== 'Identifier') continue;
@@ -102,11 +132,16 @@ export function readTestTitles(source: string, runner: Exclude<TestRunner, 'pyte
   const titles: TestTitle[] = [];
   let uncertain = false;
   try {
-    const { program } = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', ...(/\.[jt]sx$/.test(path) ? ['jsx' as const] : []), 'decorators-legacy'], attachComment: false });
+    const jsx = /\.[jt]sx$/.test(path) || ((runner === 'jest' || runner === 'vitest') && /\.[cm]?js$/.test(path));
+    const { program } = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', ...(jsx ? ['jsx' as const] : []), 'decorators-legacy'], attachComment: false });
     const bindings = readBindings(program, runner);
     /** Follow lexical suite nesting and Node's test-context subtests. */
     function visit(node: Node, scope: ReadonlyMap<string, Binding>, parent?: TestTitle) {
       if (uncertain) return;
+      if (node.type === 'BlockStatement') scope = shadowedBindings(scope, blockBindings(node));
+      if (node.type === 'FunctionDeclaration' || node.type === 'FunctionExpression' || node.type === 'ArrowFunctionExpression' || node.type === 'ObjectMethod' || node.type === 'ClassMethod' || node.type === 'ClassPrivateMethod') {
+        scope = shadowedBindings(scope, node.params);
+      }
       if (node.type === 'CallExpression') {
         const call = testCallee(node.callee, scope);
         if (call) {
@@ -126,10 +161,7 @@ export function readTestTitles(source: string, runner: Exclude<TestRunner, 'pyte
           } else if (call.binding === 'test') titles.push(full);
           for (const argument of node.arguments) {
             if (argument.type !== 'ArrowFunctionExpression' && argument.type !== 'FunctionExpression') continue;
-            const nested = new Map(scope);
-            for (const parameter of argument.params) {
-              if (parameter.type === 'Identifier') nested.delete(parameter.name);
-            }
+            const nested = new Map(shadowedBindings(scope, argument.params));
             const context = argument.params[0];
             if (runner === 'node' && !call.each && context?.type === 'Identifier') nested.set(context.name, 'context');
             visit(argument.body, nested, full);
