@@ -93,9 +93,11 @@ and continuation controls. The checkpoint itself is never printed.
 | PML006 | type, files, tests |
 | PML008 | title, description, notes |
 | PML005, PML007, PML009, PML010 | Global: clock/activity, hierarchy, local blocker references, SDK duplicate clusters |
+| PML011 | Fresh on every scan: linked tests and local test files |
 
 Status affects every pair's applicability. Global predicates run on every scan
-within their configured scope; duplicate analysis remains owned by the SDK.
+within their configured scope. The SDK owns duplicate analysis. PML011 rereads
+test files on each incremental scan, including when there are no item events.
 Every scan still certifies the complete corpus, hashes native metadata and
 drains SDK event pages. This reduces rule evaluation work, while retaining full
 read and certification costs. It is separate from `pm lint --since`, which
@@ -170,9 +172,9 @@ pm lint --baseline lint-baseline.json \
   --output-include item_id,rule,disposition --output-budget 2000
 ```
 
-Acknowledgment creates or updates only the named JSON file. It rechecks the complete tracker and refuses missing findings or changed evidence. A nonempty reason of at most 1,000 characters is required. There is no bulk acknowledgment or wildcard. Commit the reviewable baseline file alongside the policy decision. Cooperating CLI writers use an exclusive lock and atomic replacement; a busy lock returns a retry remedy. Do not edit the file concurrently with a command.
+Acknowledgment creates or updates only the named JSON file. It rechecks the complete tracker and refuses missing findings or changed evidence. A nonempty reason of at most 1,000 characters is required. There is no bulk acknowledgment or wildcard. A PML011 acknowledgment covers the current findings for one item. The digest includes the inspected test sources, so changes to that evidence require a fresh acknowledgment. Commit the reviewable baseline file alongside the policy decision. Cooperating CLI writers use an exclusive lock and atomic replacement; a busy lock returns a retry remedy. Do not edit the file concurrently with a command.
 
-The baseline gate requires the complete tracker and all ten default rules. It refuses selection flags, severity/failure-threshold overrides, disabled rules and nondefault lint settings with `unsafe_policy`; restore default settings before using it. Output retains **all** findings and the ordinary per-rule summary, adds `debt_count`, `new_count`, `stale_count`, and labels each row. `stale_count` includes resolved findings and obsolete evidence; stale entries never count as debt. Exit `0` means no new findings, `1` means new findings at **any** severity (`fail_on: info`), and `2` is a typed baseline refusal with `code`, `message` and `remedy`. Malformed or missing baseline files fail closed. Host projection and continuation controls apply to baseline checks too.
+The baseline gate requires the complete tracker and all default rules. It refuses selection flags, severity/failure-threshold overrides, disabled rules and nondefault lint settings with `unsafe_policy`; restore default settings before using it. Output retains **all** findings and the ordinary per-rule summary, adds `debt_count`, `new_count`, `stale_count`, and labels each row. `stale_count` includes resolved findings and obsolete evidence; stale entries never count as debt. Exit `0` means no new findings, `1` means new findings at **any** severity (`fail_on: info`), and `2` is a typed baseline refusal with `code`, `message` and `remedy`. Malformed or missing baseline files fail closed. Host projection and continuation controls apply to baseline checks too.
 
 The SDK exports `LintBaseline`, `Acknowledgment`, `BaselineRefusal`, `parseBaseline`, `sourceDigest`, `RULE_VERSION` and `acknowledgeFinding`. `lintItems(client, pmRoot, { baseline })` uses the same complete gate on any SDK tracker backend. SDK baseline refusals throw `BaselineRefusal`. CLI command handlers adapt them with `createPmCliExpectedError`: exit 2, the same domain code and message, and the remedy in `context.nextSteps`. The host owns error rendering and expected-error classification. This replaces the former successful-output `{ ok: false, refusal: { code, message, remedy } }` envelope; CLI consumers must read the native error diagnostic instead (on the error stream). Successful lint and acknowledgment receipts are unchanged. See [the SDK example](docs/baseline-example.md), [public-data validation](docs/baseline-validation.md) and [SDK adoption evidence](docs/sdk-adoption-validation.md). A baseline records an explicit authoring-debt decision; it does not certify that the finding or its reason is true.
 
@@ -251,6 +253,38 @@ backend. No witness command changes tracker data. See the
 [SDK and JSON example](docs/witness-example.md) and
 [public tracker validation](docs/witness-validation.md).
 
+## Linked test files and names
+
+```bash
+pm lint --rule PML011
+pm lint --rule PML011 --status closed,canceled
+```
+
+PML011 checks unfinished items by default. To include every configured lifecycle
+status, set `lint.rules.PML011.scope` to `"all"` in tracker settings. A missing
+file reports its project-relative path. An unmatched name filter reports the
+pattern or alternative and a closest title from the named files.
+
+The rule reads literal file arguments to `node --test`, `bun test`, Vitest,
+Jest and pytest. It recognizes Node and Bun `--test-name-pattern`, Bun
+`-t`, and Vitest and Jest `-t` or `--testNamePattern`. It reads pytest
+`-k` for file existence only. Node also accepts `/pattern/flags` and lint
+ignores `--test-skip-pattern`. Use a `./` prefix for Bun file arguments
+so Bun treats them as paths. Nested suite names are joined with spaces.
+
+Lint handles literal shell words, `&&`, environment assignments, `timeout`,
+`npx` and `npm run … --`. It never executes a command. Unresolved glob or
+directory arguments, shell expansion and dynamically computed test titles
+can leave a command undiagnosed. Template literal substitutions are treated
+as wildcards. The rule reads each source file once per scan, up to 2 MiB.
+
+Project-scoped links resolve from the source workspace identified by the host.
+This works in a plain directory without Git. PML011 stays silent if the host
+cannot identify a workspace or the tracker selected by `--pm-path` is outside
+that workspace. Absolute paths and symlinks are inspected only when they stay
+inside the workspace. Embedded callers can pass the local workspace root as
+the fifth argument to `lintItems` or the second to `filesystemLintSource`.
+
 ## Without git
 
 Linting, incremental checkpoints, rule listing, acknowledgment, baseline checks and witness checks work in plain directory trackers without a git executable. These commands do not require repository history. The SDK baseline model is independent of git and tracker storage; CLI baseline and checkpoint files use the local filesystem.
@@ -267,6 +301,7 @@ Linting, incremental checkpoints, rule listing, acknowledgment, baseline checks 
 | PML008 | info | non_terminal | description | Description or notes only repeat the title |
 | PML009 | error | blocked | blocked_reason | Missing blocker reason or unresolvable local blocker |
 | PML010 | warn | active | title | Active titles form SDK duplicate clusters |
+| PML011 | warn | non_terminal | tests | Missing linked test files and name filters with unmatched alternatives |
 
 Authoring rules skip terminal history by default. `non_terminal` and `active` cover unfinished statuses, including blocked and draft. PML010 uses statuses carrying the SDK registry's active or blocked roles. Scope restricts which items emit findings; hierarchy and duplicate context still use the complete corpus. A per-rule `scope` setting changes that default; explicit `--status` takes precedence over settings and evaluates every enabled rule on the named lifecycle. Rule-specific conditions still apply (for example, PML002 checks only work types and PML005 checks working or owned work). Working statuses carry the active role without default-open; custom status names retain those semantics.
 

@@ -10,16 +10,19 @@ import { lintIncremental } from './incremental.ts';
 import type { IncrementalBoundary, IncrementalLintResult, IncrementalLintSource } from './incremental.ts';
 import { readLintSettings, resolveConfig } from './settings.ts';
 import { readLintStatuses } from './statuses.ts';
+import { linkedTestInspector } from './linked-tests.ts';
 import { prepareSidecarPublication, readSidecarSnapshot, SidecarConflict } from './sidecar-publication.ts';
 
 /** File-wrapper boundaries let integration tests inject real peer transitions at every await. */
 export type IncrementalFileBoundary = IncrementalBoundary | 'locked' | 'loaded' | 'publish' | 'published' | 'release';
 
 /** Bind core SDK capabilities to one explicit local tracker; never resolve a host from argv or symlinks. */
-export function filesystemLintSource(pmRoot: string): IncrementalLintSource {
+export function filesystemLintSource(pmRoot: string, workspaceRoot?: string): IncrementalLintSource {
   const root = resolve(pmRoot);
   return {
     identity: root,
+    /** Securely open test sources afresh for each incremental scan. */
+    linkedTests: () => linkedTestInspector(workspaceRoot, root),
     client: PmClient.forActiveExtensionHost({ pmRoot: root, cwd: dirname(root) }),
     /** The SDK owns event ordering, indexing, cursors and backend diagnostics. */
     events: options => listMutationEvents({ ...options, pmRoot: root }),

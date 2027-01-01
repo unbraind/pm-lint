@@ -107,7 +107,7 @@ test('one strict schema rejects malformed and extreme inputs while allowing lega
   assert.deepEqual(parseIncrementalRequest({}), {});
   assert.deepEqual(parseIncrementalRequest(Object.assign(Object.create(null) as object, { now: 1 })), { now: 1 });
   const variants: unknown[] = [null, [], {}, { ...checkpoint, owner: 'foreign' }, { ...checkpoint, format: 2 }, { ...checkpoint, extra: 1 }, { ...checkpoint, items: new Array(1) }, { ...checkpoint, items: new Array(INCREMENTAL_LIMITS.items + 1) }, { ...checkpoint, cursor: {} }, { ...checkpoint, cursor: { ...checkpoint.cursor!, version: 0 } }, { ...checkpoint, cursor: { ...checkpoint.cursor!, ts: 'invalid' } }, { ...checkpoint, rule_version: '' }, { ...checkpoint, rule_version: 1 }, { ...checkpoint, rule_version: 'a'.repeat(129) }, { ...checkpoint, digest: 'x'.repeat(64) }, { ...checkpoint, digest: '0'.repeat(64) }, { ...checkpoint, items: [...checkpoint.items, checkpoint.items[0]] }];
-  for (const patch of [{ inputs: new Array(10) }, { inputs: [] }, { inputs: ['a'] }, { excerpts: [] }, { excerpts: [false] }, { excerpts: ['a'.repeat(161)] }, { violations: Infinity }, { violations: 1024 }, { source_digest: '' }, { id: 2 }, { id: 'a'.repeat(4097) }]) variants.push({ ...checkpoint, items: [{ ...checkpoint.items[0], ...patch }] });
+  for (const patch of [{ inputs: new Array(11) }, { inputs: [] }, { inputs: ['a'] }, { excerpts: [] }, { excerpts: [false] }, { excerpts: ['a'.repeat(161)] }, { violations: Infinity }, { violations: 2048 }, { source_digest: '' }, { id: 2 }, { id: 'a'.repeat(4097) }]) variants.push({ ...checkpoint, items: [{ ...checkpoint.items[0], ...patch }] });
   for (const value of variants) assert.throws(() => parseIncrementalCheckpoint(value), error => error instanceof IncrementalRefusal);
   const disguisedSparse = new Array(1) as unknown[] & { foreign?: boolean };
   disguisedSparse.foreign = true;
@@ -283,7 +283,7 @@ test('10000-item title edit evaluates only affected pairs and declared globals',
   assert.equal(next.incremental.by_rule.PML006.evaluated, 0);
   assert.equal(next.incremental.by_rule.PML003.evaluated, 1);
   assert.equal(next.incremental.by_rule.PML008.evaluated, 1);
-  assert.equal(next.incremental.evaluated, 30003);
+  assert.equal(next.incremental.evaluated, 30003 + total);
   assert.equal(next.incremental.reused, 49997);
   t.diagnostic(JSON.stringify({ items: total, rebuild_ms: Math.round(built - started), update_ms: Math.round(updated - built), evaluated: next.incremental.evaluated, reused: next.incremental.reused, state_bytes: Buffer.byteLength(JSON.stringify(next.checkpoint)) }));
 });

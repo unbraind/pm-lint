@@ -1,0 +1,146 @@
+import { parse } from 'babel-parser';
+import type { Node } from 'babel-types';
+import type { TestRunner } from './test-command.ts';
+
+/** A test title represented by literal fragments separated by arbitrary runtime text. */
+export type TestTitle = readonly string[];
+
+type Binding = 'test' | 'suite' | 'namespace' | 'context';
+const RUNNER_MODULES = { node: ['node:test'], bun: ['bun:test', 'node:test'], vitest: ['vitest'], jest: ['@jest/globals'] };
+const TEST_BINDINGS = new Map<string, Binding>([['test', 'test'], ['it', 'test'], ['describe', 'suite'], ['suite', 'suite'], ['specify', 'test']]);
+const MODIFIERS = new Set(['skip', 'only', 'todo', 'fails', 'concurrent', 'sequential', 'serial']);
+
+type Call = { binding: Binding; each: boolean; uncertain: boolean };
+
+/** Read the test API as a dotted member chain, including curried table tests. */
+function testCallee(node: Node, bindings: ReadonlyMap<string, Binding>): Call | undefined {
+  if (node.type === 'Identifier') {
+    const binding = bindings.get(node.name);
+    return binding === undefined ? undefined : { binding, each: false, uncertain: false };
+  }
+  if (node.type === 'MemberExpression') {
+    const base = testCallee(node.object, bindings);
+    if (!base) return undefined;
+    const name = !node.computed && node.property.type === 'Identifier' ? node.property.name : undefined;
+    const member = name === undefined ? undefined : TEST_BINDINGS.get(name);
+    if (member !== undefined && (base.binding === 'namespace' || base.binding === 'test')) return { ...base, binding: member };
+    if (base.binding === 'context') return name === 'test' ? { ...base, binding: 'test' } : undefined;
+    if (name === 'each') return { ...base, each: true };
+    return { ...base, uncertain: base.uncertain || !MODIFIERS.has(name ?? '') };
+  }
+  if (node.type === 'CallExpression' || node.type === 'TaggedTemplateExpression') {
+    const base = testCallee(node.type === 'CallExpression' ? node.callee : node.tag, bindings);
+    return base && { ...base, uncertain: base.uncertain || !base.each };
+  }
+  return undefined;
+}
+
+/** Extract cooked JS strings and treat template and table substitutions as wildcards. */
+function titleParts(node: Node | undefined, each: boolean): string[] | undefined {
+  if (node?.type === 'StringLiteral') return each ? node.value.split(/%[%sdifjoOp#$]|\$[\w.]+/g) : [node.value];
+  if (node?.type === 'TemplateLiteral') {
+    return node.quasis.flatMap(/** Keep the static parts, preserving wildcard boundaries. */ part => {
+      // Babel rejects invalid escape sequences in untagged templates.
+      const cooked = part.value.cooked!;
+      return each ? cooked.split(/%[%sdifjoOp#$]|\$[\w.]+/g) : [cooked];
+    });
+  }
+  return undefined;
+}
+
+/** Concatenate a suite and child title without losing dynamic boundaries. */
+function joinTitle(parent: TestTitle, child: TestTitle): TestTitle {
+  return [...parent.slice(0, -1), parent[parent.length - 1] + ' ' + child[0], ...child.slice(1)];
+}
+
+/** Walk only AST child nodes, ignoring source ranges, tokens and comments. */
+function children(node: Node): Node[] {
+  return Object.values(node).flat().filter(/** Babel represents syntax nodes with a string type. */ (value): value is Node => typeof value?.type === 'string');
+}
+
+/** Match a CommonJS require of the active runner, without running it. */
+function isRunnerRequire(node: Node | null | undefined, modules: readonly string[]): boolean {
+  return node?.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'require' &&
+    node.arguments[0]?.type === 'StringLiteral' && modules.includes(node.arguments[0].value);
+}
+
+/** Index the runner bindings that are visible through imports or top-level CommonJS declarations. */
+function readBindings(program: ReturnType<typeof parse>['program'], runner: keyof typeof RUNNER_MODULES): Map<string, Binding> {
+  const bindings = new Map(runner === 'node' || runner === 'bun' ? [] : TEST_BINDINGS);
+  const modules = RUNNER_MODULES[runner];
+  for (const raw of program.body) {
+    const statement = raw.type === 'ExportNamedDeclaration' ? raw.declaration : raw;
+    if (statement?.type === 'ImportDeclaration') {
+      for (const specifier of statement.specifiers) {
+        const name = specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier' ? specifier.imported.name : 'test';
+        const binding = specifier.type === 'ImportNamespaceSpecifier' ? 'namespace' : TEST_BINDINGS.get(name);
+        if (modules.includes(statement.source.value) && binding) bindings.set(specifier.local.name, binding);
+        else bindings.delete(specifier.local.name);
+      }
+    }
+    if (statement?.type === 'VariableDeclaration') {
+      for (const { id, init } of statement.declarations) {
+        if (id.type === 'Identifier') {
+          if (isRunnerRequire(init, modules)) bindings.set(id.name, 'test');
+          else bindings.delete(id.name);
+        }
+        if (id.type === 'ObjectPattern' && isRunnerRequire(init, modules)) {
+          for (const property of id.properties) {
+            if (property.type !== 'ObjectProperty' || property.key.type !== 'Identifier' || property.value.type !== 'Identifier') continue;
+            const binding = TEST_BINDINGS.get(property.key.name);
+            if (binding) bindings.set(property.value.name, binding);
+          }
+        }
+      }
+    }
+  }
+  return bindings;
+}
+
+/** Extract provable titles, or leave the file undiagnosed when registration is dynamic. */
+export function readTestTitles(source: string, runner: Exclude<TestRunner, 'pytest'>, path = 'test.ts'): TestTitle[] | undefined {
+  const titles: TestTitle[] = [];
+  let uncertain = false;
+  try {
+    const { program } = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', ...(/\.[jt]sx$/.test(path) ? ['jsx' as const] : []), 'decorators-legacy'], attachComment: false });
+    const bindings = readBindings(program, runner);
+    /** Follow lexical suite nesting and Node's test-context subtests. */
+    function visit(node: Node, scope: ReadonlyMap<string, Binding>, parent?: TestTitle) {
+      if (uncertain) return;
+      if (node.type === 'CallExpression') {
+        const call = testCallee(node.callee, scope);
+        if (call) {
+          const parts = titleParts(node.arguments[0], call.each);
+          if (!parts || call.uncertain || call.binding === 'namespace' || call.binding === 'context') { uncertain = true; return; }
+          const full = parent === undefined ? parts : joinTitle(parent, parts);
+          if (call.binding === 'test' || runner === 'node') titles.push(full);
+          if (parent !== undefined && runner === 'node') titles.push(parts);
+          for (const argument of node.arguments) {
+            if (argument.type !== 'ArrowFunctionExpression' && argument.type !== 'FunctionExpression') continue;
+            const nested = new Map(scope);
+            for (const parameter of argument.params) {
+              if (parameter.type === 'Identifier') nested.delete(parameter.name);
+            }
+            const context = argument.params[0];
+            if (runner === 'node' && !call.each && context?.type === 'Identifier') nested.set(context.name, 'context');
+            visit(argument.body, nested, full);
+          }
+          return;
+        }
+        if (node.arguments.some(/** Passing a runner binding to a helper can register arbitrary titles. */ arg => {
+          const passed = testCallee(arg, scope);
+          return passed !== undefined && passed.binding !== 'context';
+        })) { uncertain = true; return; }
+      }
+      if (node.type === 'VariableDeclarator' && node.init) {
+        const assigned = testCallee(node.init, scope);
+        if (assigned && assigned.binding !== 'context') { uncertain = true; return; }
+      }
+      for (const child of children(node)) visit(child, scope, parent);
+    }
+    visit(program, bindings);
+  } catch {
+    return undefined;
+  }
+  return uncertain || titles.length === 0 ? undefined : titles;
+}

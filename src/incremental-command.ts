@@ -8,7 +8,7 @@ export async function runIncrementalCommand(ctx: CommandHandlerContext): Promise
   try {
     const path = ctx.options.state;
     if (typeof path !== 'string') throw new IncrementalRefusal('invalid_input', 'Exactly one state file is required.', 'Supply --state <file>; add --rebuild for the first scan or after an explicit rebuild refusal.');
-    const scan = await lintIncrementalFile(filesystemLintSource(ctx.pm_root), path, ctx.options.rebuild === undefined ? false : ctx.options.rebuild as boolean);
+    const scan = await lintIncrementalFile(filesystemLintSource(ctx.pm_root, ctx.source_workspace_root ?? ctx.repo_root), path, ctx.options.rebuild === undefined ? false : ctx.options.rebuild as boolean);
     const { exit_code, ...result } = scan.result;
     return { ok: true, ...result, incremental: scan.incremental, ...(exit_code === 0 ? {} : { exit_code }) };
   } catch (error) {

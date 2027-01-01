@@ -135,7 +135,7 @@ test('status selections are comma-separated and reject empty spellings', async t
 /** Excerpts are trimmed and bounded so one finding never dumps whole item bodies. */
 test('excerpts trim offending text to the documented ceiling', async t => {
   const { client, pmRoot } = await tracker(t);
-  const longTitle = `Ship ${'the '.repeat(80)}payload`;
+  const longTitle = `Release ${'the '.repeat(80)}payload`;
   const longItem = (await client.create({ title: longTitle, type: 'Task', acceptanceCriteria: longTitle })).item;
   const result = await lintItems(client, pmRoot, { rule: ['PML003'] });
   assert.deepEqual(result.findings.map(f => f.item_id), [longItem.id]);

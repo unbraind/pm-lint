@@ -54,19 +54,19 @@ function iso(ms: number): string {
 }
 
 describe('rule table', () => {
-  it('exports ten ordered rules with severities, scopes, fields, descriptions and one-line hints', () => {
-    assert.equal(RULES.length, 10);
+  it('exports eleven ordered rules with severities, scopes, fields, descriptions and one-line hints', () => {
+    assert.equal(RULES.length, 11);
     assert.deepEqual(
       RULES.map(entry => entry.code),
-      ['PML001', 'PML002', 'PML003', 'PML004', 'PML005', 'PML006', 'PML007', 'PML008', 'PML009', 'PML010'],
+      ['PML001', 'PML002', 'PML003', 'PML004', 'PML005', 'PML006', 'PML007', 'PML008', 'PML009', 'PML010', 'PML011'],
     );
     assert.deepEqual(
       RULES.map(entry => entry.severity),
-      ['warn', 'error', 'warn', 'error', 'warn', 'info', 'warn', 'info', 'error', 'warn'],
+      ['warn', 'error', 'warn', 'error', 'warn', 'info', 'warn', 'info', 'error', 'warn', 'warn'],
     );
     assert.deepEqual(
       RULES.map(entry => entry.scope),
-      ['non_terminal', 'non_terminal', 'non_terminal', 'closed', 'active', 'all', 'non_terminal', 'non_terminal', 'blocked', 'active'],
+      ['non_terminal', 'non_terminal', 'non_terminal', 'closed', 'active', 'all', 'non_terminal', 'non_terminal', 'blocked', 'active', 'non_terminal'],
     );
     assert.deepEqual(
       RULES.map(entry => entry.field),
@@ -81,6 +81,7 @@ describe('rule table', () => {
         'description',
         'blocked_reason',
         'title',
+        'tests',
       ],
     );
     for (const entry of RULES) {

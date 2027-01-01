@@ -10,6 +10,8 @@ import { assertBaselinePolicy, isAcknowledged, parseBaseline, RULE_VERSION, sour
 import { DEFAULT_STATUSES, readLintStatuses } from './statuses.ts';
 import type { LintStatusRegistry } from './statuses.ts';
 import type { Rule, RuleContext } from './rules.ts';
+import { linkedTestInspector } from './linked-tests.ts';
+import type { LinkedTestInspection } from './linked-tests.ts';
 
 /** Privacy-conscious lint result with corpus certification and deterministic exit status. */
 export interface LintResult {
@@ -109,7 +111,7 @@ export function duplicateItemIds(result: DuplicateItemsAnalysis, items: readonly
 }
 
 /** Lint the certified SDK corpus, reuse SDK duplication analysis and fail on configured severity. */
-export async function lintItems(client: PmClient, pmRoot: string, options: LintOptions = {}, now: number = Date.now()): Promise<LintResult> {
+export async function lintItems(client: PmClient, pmRoot: string, options: LintOptions = {}, now: number = Date.now(), workspaceRoot?: string): Promise<LintResult> {
   const config = resolveConfig(await readLintSettings(pmRoot), options);
   const baseline = options.baseline === undefined ? undefined : parseBaseline(options.baseline);
   if (baseline !== undefined) assertBaselinePolicy(config, resolveConfig(undefined), options);
@@ -126,14 +128,14 @@ export async function lintItems(client: PmClient, pmRoot: string, options: LintO
     options = { ...options, id: id.map(/** Retain exact legacy IDs and apply native prefix handling to short IDs. */ value =>
       source.items.some(/** A canonical ID can also use an older prefix. */ item => item.id === value) ? value : normalizeItemId(value, id_prefix)) };
   }
-  return lintCorpus(source, config, options, now, await readLintStatuses(pmRoot));
+  return lintCorpus(source, config, options, now, await readLintStatuses(pmRoot), evaluateRule, config.rules.PML011.enabled ? linkedTestInspector(workspaceRoot, pmRoot) : undefined);
 }
 
 /** Optional evaluation strategy; rendering and complete result accounting remain shared. */
-export type RuleEvaluator = (rule: Rule, item: ItemMetadata, context: RuleContext) => { matched: boolean; excerpt: string };
+export type RuleEvaluator = (rule: Rule, item: ItemMetadata, context: RuleContext) => { matched: boolean; excerpt: string; inspection?: LinkedTestInspection };
 
 /** Evaluate an SDK-certified snapshot with the same rule engine used by ordinary lint. */
-export function lintCorpus(source: PmCompleteListResult, config: LintConfig, options: LintOptions = {}, now: number = Date.now(), statuses: LintStatusRegistry = DEFAULT_STATUSES, evaluate: RuleEvaluator = evaluateRule): LintResult {
+export function lintCorpus(source: PmCompleteListResult, config: LintConfig, options: LintOptions = {}, now: number = Date.now(), statuses: LintStatusRegistry = DEFAULT_STATUSES, evaluate: RuleEvaluator = evaluateRule, linkedTests?: RuleContext['linkedTests']): LintResult {
   const baseline = options.baseline === undefined ? undefined : parseBaseline(options.baseline);
   const corpus = certifyCompleteListResult(source);
   const selected = selectItems(corpus.items, options, statuses);
@@ -144,6 +146,7 @@ export function lintCorpus(source: PmCompleteListResult, config: LintConfig, opt
     duplicateIds = duplicateItemIds(duplicates, corpus.items, statuses);
   }
   const findings: Finding[] = [];
+  let acknowledged = 0;
   const summary = Object.fromEntries(RULES.map(/** Every rule reports a stable per-severity count, zero included. */ rule => [rule.code, { info: 0, warn: 0, error: 0 }])) as Record<RuleCode, Record<Severity, number>>;
   for (const item of selected) {
     for (const rule of RULES) {
@@ -151,24 +154,34 @@ export function lintCorpus(source: PmCompleteListResult, config: LintConfig, opt
       if (!effective.enabled) continue;
       // An explicit --status selection overrides every rule's scope: the caller named the lifecycle to judge.
       if (options.status === undefined && !inScope(effective.scope, item.status, statuses)) continue;
-      const context = { items: corpus.items, now, parameters: effective.parameters, duplicateIds, statuses };
+      const context = { items: corpus.items, now, parameters: effective.parameters, duplicateIds, statuses, linkedTests };
       const verdict = evaluate(rule, item, context);
       if (!verdict.matched) continue;
-      const finding: Finding = { item_id: item.id, rule: rule.code, rule_version: RULE_VERSION, source_digest: sourceDigest(item), disposition: 'new', severity: effective.severity, field: rule.field, hint: rule.hint, title: item.title, excerpt: verdict.excerpt };
-      if (baseline !== undefined && isAcknowledged(finding, baseline)) finding.disposition = 'debt';
-      findings.push(finding);
-      summary[rule.code][effective.severity] += 1;
+      const inspection = verdict.inspection;
+      const digest = sourceDigest(inspection === undefined ? item : [item, inspection]);
+      const rows = inspection?.diagnostics ?? [{ excerpt: verdict.excerpt, detail: '' }];
+      const accepted = baseline !== undefined && isAcknowledged({ item_id: item.id, rule: rule.code, rule_version: RULE_VERSION, source_digest: digest }, baseline);
+      if (accepted) acknowledged += 1;
+      for (const { excerpt, detail } of rows) {
+        findings.push({ item_id: item.id, rule: rule.code, rule_version: RULE_VERSION, source_digest: digest, disposition: accepted ? 'debt' : 'new', severity: effective.severity, field: rule.field, hint: detail ? `${detail} ${rule.hint}` : rule.hint, title: item.title, excerpt: inspection === undefined ? excerpt : excerptText(excerpt) });
+      }
+      summary[rule.code][effective.severity] += rows.length;
     }
   }
   findings.sort(/** Keep host output deterministic independently of tracker scan ordering. */ (left, right) => left.item_id.localeCompare(right.item_id) || left.rule.localeCompare(right.rule));
   const debtCount = findings.filter(/** Retain acknowledged debt in the ordinary finding rows. */ finding => finding.disposition === 'debt').length;
-  const staleCount = baseline === undefined ? 0 : baseline.acknowledgments.length - debtCount;
+  const staleCount = baseline === undefined ? 0 : baseline.acknowledgments.length - acknowledged;
   const failed = findings.some(/** Baseline gates fail every new finding; ordinary lint retains severity policy. */ finding => baseline === undefined ? SEVERITY_RANK[finding.severity] >= SEVERITY_RANK[config.failOn] : finding.disposition === 'new');
   return { findings, debt_count: debtCount, new_count: findings.length - debtCount, stale_count: staleCount, count: findings.length, scanned: selected.length, corpus_count: corpus.items.length, summary, complete_list: corpus.complete_list, fail_on: baseline === undefined ? config.failOn : 'info', exit_code: failed ? 1 : 0 };
 }
 
 /** Default full-scan evaluator; incremental scans replace only this predicate call. */
 export function evaluateRule(rule: Rule, item: ItemMetadata, context: RuleContext): ReturnType<RuleEvaluator> {
+  if (rule.inspect !== undefined) {
+    const inspection = rule.inspect(item, context);
+    const first = inspection?.diagnostics[0];
+    return { matched: first !== undefined, excerpt: excerptText(first?.excerpt ?? ''), inspection };
+  }
   const matched = rule.check(item, context);
   return { matched, excerpt: matched ? excerptText(rule.excerpt?.(item, context) ?? '') : '' };
 }

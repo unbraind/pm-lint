@@ -6,6 +6,7 @@ import type { LintResult, RuleEvaluator } from './engine.ts';
 import { assertIncrementalLimit, assertIncrementalPage, INCREMENTAL_LIMITS, IncrementalRefusal, parseIncrementalCheckpoint, parseIncrementalRequest, RULE_DEPENDENCIES, validateIncrementalNumbers } from './incremental-contract.ts';
 import type { IncrementalCheckpoint, IncrementalCursor, IncrementalItemState, IncrementalRequest } from './incremental-contract.ts';
 import { RULES } from './rules.ts';
+import type { RuleContext } from './rules.ts';
 import type { LintStatusRegistry } from './statuses.ts';
 import type { LintConfig, RuleCode } from './types.ts';
 
@@ -13,6 +14,8 @@ import type { LintConfig, RuleCode } from './types.ts';
 export interface IncrementalLintSource {
   /** Stable backend/workspace identity; persisted only as a digest. */
   identity: string;
+  /** Local filesystem sources may supply a per-run project inspector. */
+  linkedTests?: () => RuleContext['linkedTests'];
   client: Pick<PmClient, 'listAllComplete'>;
   events: (options: Pick<ListMutationEventsOptions, 'since' | 'limit' | 'item'>) => Promise<MutationEventPage>;
   policy: () => Promise<{ config: LintConfig; statuses: LintStatusRegistry }>;
@@ -92,7 +95,7 @@ export async function lintIncremental(source: IncrementalLintSource, input: Incr
   await onBoundary?.('policy');
   if (!request.rebuild && previous!.rule_version !== incrementalRuleVersion()) throw new IncrementalRefusal('rule_drift', 'Rule version or dependency declarations changed.');
   if (!request.rebuild && previous!.policy_digest !== policy) throw new IncrementalRefusal('policy_drift', 'Lint settings or configured status roles changed.');
-  const stats: IncrementalLintResult['incremental'] = { mode: request.rebuild ? 'rebuild' : 'update', changed_items: 0, evaluated: 0, reused: 0, events: 0, event_pages: 0, by_rule: Object.fromEntries(RULES.map(/** Keep all ten rule counts, including disabled or out-of-scope rules. */ rule => [rule.code, { evaluated: 0, reused: 0, global: RULE_DEPENDENCIES[rule.code].global }])) as IncrementalLintResult['incremental']['by_rule'] };
+  const stats: IncrementalLintResult['incremental'] = { mode: request.rebuild ? 'rebuild' : 'update', changed_items: 0, evaluated: 0, reused: 0, events: 0, event_pages: 0, by_rule: Object.fromEntries(RULES.map(/** Keep all rule counts, including disabled or out-of-scope rules. */ rule => [rule.code, { evaluated: 0, reused: 0, global: RULE_DEPENDENCIES[rule.code].global }])) as IncrementalLintResult['incremental']['by_rule'] };
   if (!request.rebuild) await verifyAnchor(source, previous!.cursor, stats);
   await onBoundary?.('anchor');
   const events = await drain(source, request.rebuild ? null : previous!.cursor, stats);
@@ -122,7 +125,7 @@ export async function lintIncremental(source: IncrementalLintSource, input: Incr
     next.excerpts[index] = verdict.excerpt;
     return verdict;
   };
-  const result = lintCorpus(corpus, config, {}, request.now ?? Date.now(), statuses, evaluate);
+  const result = lintCorpus(corpus, config, {}, request.now ?? Date.now(), statuses, evaluate, config.rules.PML011.enabled ? source.linkedTests?.() : undefined);
   await onBoundary?.('evaluated');
   const tail = await drain(source, events.cursor, stats);
   const latestPolicy = await source.policy();
