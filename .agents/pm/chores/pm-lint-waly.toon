@@ -2,13 +2,18 @@ id: pm-lint-waly
 title: Profile incremental lint rebuilds on large trackers
 description: "Measure rebuild with both host budgets. Preserve complete findings, checkpoint bytes, event accounting, and publication checks while addressing measured package work."
 type: Chore
-status: in_progress
+status: closed
 priority: 2
 tags: []
 created_at: "2027-01-01T17:09:51.711Z"
-updated_at: "2027-01-01T17:24:17.823Z"
+updated_at: "2027-01-01T18:57:32.670Z"
+closed_at: "2027-01-01T18:57:32.653Z"
+completed_at: "2027-01-01T18:57:32.653Z"
 author: codex-agent
 acceptance_criteria: "Record both budget timings and an SDK-only reproduction, and verify that the 301-item fixture reads one event page plus the tail check."
+resolution: "The docs name the cost and its cause, and a test holds the number of event reads for 301 items at two. The fix belongs to pm and is reported there as issue 1967."
+expected_result: A rebuild does no more event reads than its pages need.
+actual_result: Two reads for one page with the check of the tail.
 comments[4]{created_at,author,text}:
   "2027-01-01T17:09:56.095Z",codex-agent,"Profile the packed rebuild in an isolated copy. The scan consumes the SDK event stream, reads complete rows, and checks current revisions before publishing. Measure these boundaries independently before changing the implementation."
   "2027-01-01T17:15:53.880Z",codex-agent,"A Node CPU profile attributes 24 of 40 sampled seconds to pm history stream fingerprinting. The index checks all history bytes again for each page. A direct SDK run without lint took 6.63 seconds for eight 1,000-event pages. Default rebuild completed in 87.25 seconds with 3,688 items, 40 findings, 89,246 events and 91 calls. The unbounded invocation exceeded 100 seconds. Keep the existing maximum-size paging and publication checks, document the host cost, and guard against per-item page reads."
@@ -20,4 +25,5 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   npm run build && node --test test/incremental.test.ts,project,240,codex-agent,"2027-01-01T17:16:01.963Z",local_mutation,fix/large-trackers
 docs[1]{path,scope}:
   docs/incremental-validation.md,project
+close_reason: "A rebuild of 3,688 items reads 89,246 events in 91 pages, which is the largest page size. Most of the time is in pm, which hashes the whole history for each page."
 body: ""
