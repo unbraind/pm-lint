@@ -89,6 +89,9 @@ jobs:
 
       - name: Documentation, tracker and public identity gates
         if: steps.changes.outputs.code != 'true'
+        env:
+          # The caller check reads public pm-ops tags; anonymous API calls share a small hourly limit.
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm run changelog:check
           npm run verify:release-caller

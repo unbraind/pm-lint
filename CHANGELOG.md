@@ -8,8 +8,8 @@
 
 ### Other
 
-- Move to Babel 8 ([pm-lint-babel-8](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-babel-8.toon))
 - Profile incremental lint rebuilds on large trackers ([pm-lint-waly](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-waly.toon))
+- Move to Babel 8 ([pm-lint-babel-8](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-babel-8.toon))
 
 ### Dependencies
 
