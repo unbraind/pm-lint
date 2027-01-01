@@ -102,9 +102,6 @@ jobs:
 
       - name: Engines floor build and tests
         if: steps.changes.outputs.code == 'true' && matrix.node-version == 22
-        env:
-          # The caller check reads public pm-ops tags; anonymous API calls share a small hourly limit.
-          GH_TOKEN: ${{ github.token }}
         run: npm test
 
       - name: Quick npm release gate
