@@ -56,7 +56,7 @@ export async function runLintCommand(ctx: CommandHandlerContext): Promise<LintRe
   const options: LintOptions = { rule: listFlag(ctx.options.rule), disable: listFlag(ctx.options.disable), id: listFlag(ctx.options.id), severity: scalarFlag(ctx.options.severity), failOn: scalarFlag(ctx.options.failOn), type: scalarFlag(ctx.options.type), status: scalarFlag(ctx.options.status), since: scalarFlag(ctx.options.since) };
   const baseline = scalarFlag(ctx.options.baseline);
   if (baseline !== undefined) options.baseline = await readBaseline(resolve(baseline));
-  return readTracker({ cwd: ctx.source_workspace_root ?? ctx.repo_root, pmRoot: ctx.pm_root, author: ctx.global.author }, client => lintItems(client, ctx.pm_root, options));
+  return readTracker({ cwd: ctx.source_workspace_root ?? ctx.repo_root, pmRoot: ctx.pm_root, author: ctx.global.author }, client => lintItems(client, ctx.pm_root, options, undefined, ctx.source_workspace_root ?? ctx.repo_root));
 }
 
 /** Render the complete receipt while adapting the host's nonzero-only exit control contract. */
@@ -82,7 +82,7 @@ export async function runAcknowledgeCommand(ctx: CommandHandlerContext): Promise
     if (values.some(/** Omitted evidence never triggers implicit bulk acknowledgment. */ value => value === undefined)) throw new BaselineRefusal('invalid_acknowledgment', 'All acknowledgment flags are required.', 'Supply --baseline, --id, --rule, --reason, --rule-version and --source-digest from a fresh lint result.');
     const [path, itemId, rule, reason, ruleVersion, digest] = values as string[];
     const request = { item_id: itemId, rule, reason, rule_version: ruleVersion, source_digest: digest } as Acknowledgment;
-    const result = await readTracker({ cwd: ctx.source_workspace_root ?? ctx.repo_root, pmRoot: ctx.pm_root, author: ctx.global.author }, client => lintItems(client, ctx.pm_root, { baseline: { version: 1, acknowledgments: [] } }));
+    const result = await readTracker({ cwd: ctx.source_workspace_root ?? ctx.repo_root, pmRoot: ctx.pm_root, author: ctx.global.author }, client => lintItems(client, ctx.pm_root, { baseline: { version: 1, acknowledgments: [] } }, undefined, ctx.source_workspace_root ?? ctx.repo_root));
     const baseline = await acknowledgeBaselineFile(resolve(path), result.findings, request);
     return { ok: true, acknowledgment: request, acknowledgment_count: baseline.acknowledgments.length };
   } catch (error) { throwBaselineRefusal(error); }

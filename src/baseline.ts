@@ -56,7 +56,7 @@ export function parseBaseline(value: unknown): LintBaseline {
   for (const entry of document.acknowledgments) {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) throw new BaselineRefusal('invalid_baseline', 'Invalid acknowledgment entry.', 'Acknowledge one observed item and rule with its version, digest and reason.');
     const row = entry as Record<string, unknown>;
-    if (Object.keys(row).sort().join(',') !== 'item_id,reason,rule,rule_version,source_digest' || typeof row.item_id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(row.item_id) || typeof row.rule !== 'string' || !/^PML00[1-9]$|^PML010$/.test(row.rule) || typeof row.rule_version !== 'string' || !/^\d+$/.test(row.rule_version) || typeof row.source_digest !== 'string' || !/^[a-f0-9]{64}$/.test(row.source_digest) || typeof row.reason !== 'string' || row.reason.trim().length === 0 || row.reason.length > 1000) throw new BaselineRefusal('invalid_baseline', 'Invalid acknowledgment evidence.', 'Use an exact finding identity, numeric rule version, SHA-256 digest and a reason of 1 to 1000 characters.');
+    if (Object.keys(row).sort().join(',') !== 'item_id,reason,rule,rule_version,source_digest' || typeof row.item_id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(row.item_id) || typeof row.rule !== 'string' || !/^PML(?:00[1-9]|01[01])$/.test(row.rule) || typeof row.rule_version !== 'string' || !/^\d+$/.test(row.rule_version) || typeof row.source_digest !== 'string' || !/^[a-f0-9]{64}$/.test(row.source_digest) || typeof row.reason !== 'string' || row.reason.trim().length === 0 || row.reason.length > 1000) throw new BaselineRefusal('invalid_baseline', 'Invalid acknowledgment evidence.', 'Use an exact finding identity, numeric rule version, SHA-256 digest and a reason of 1 to 1000 characters.');
     const key = `${row.item_id}:${row.rule}`;
     if (seen.has(key)) throw new BaselineRefusal('invalid_baseline', 'Duplicate acknowledgment identity.', 'Keep one acknowledgment per item and rule.');
     seen.add(key);
@@ -66,11 +66,11 @@ export function parseBaseline(value: unknown): LintBaseline {
 
 /** Refuse partial or weakened scans rather than issuing a misleading baseline verdict. */
 export function assertBaselinePolicy(config: LintConfig, defaults: LintConfig, options: LintOptions): void {
-  if (['rule', 'disable', 'severity', 'failOn', 'id', 'type', 'status', 'since'].some(/** Even an empty filter is not a complete baseline gate. */ key => options[key as keyof LintOptions] !== undefined) || JSON.stringify(config) !== JSON.stringify(defaults)) throw new BaselineRefusal('unsafe_policy', 'Baselines require all ten rules with default policy and a complete scan.', 'Remove selection and policy overrides, and restore default lint settings before checking a baseline.');
+  if (['rule', 'disable', 'severity', 'failOn', 'id', 'type', 'status', 'since'].some(/** Even an empty filter is not a complete baseline gate. */ key => options[key as keyof LintOptions] !== undefined) || JSON.stringify(config) !== JSON.stringify(defaults)) throw new BaselineRefusal('unsafe_policy', 'Baselines require all built-in rules with default policy and a complete scan.', 'Remove selection and policy overrides, and restore default lint settings before checking a baseline.');
 }
 
 /** Match only current exact evidence; stale acknowledgments remain visible as new failures. */
-export function isAcknowledged(finding: Finding, baseline: LintBaseline): boolean {
+export function isAcknowledged(finding: Omit<Acknowledgment, 'reason'>, baseline: LintBaseline): boolean {
   return baseline.acknowledgments.some(/** Match all evidence fields, never just the rule code. */ entry => entry.item_id === finding.item_id && entry.rule === finding.rule && entry.rule_version === finding.rule_version && entry.source_digest === finding.source_digest);
 }
 

@@ -1,7 +1,7 @@
 /** Stable diagnostic severities ordered from informational to gating errors. */
 export type Severity = 'info' | 'warn' | 'error';
 /** Stable authoring-quality rule identifiers. */
-export type RuleCode = `PML00${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}` | 'PML010';
+export type RuleCode = `PML00${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}` | 'PML010' | 'PML011';
 /**
  * Default lifecycle slice each rule judges.
  *
@@ -15,7 +15,7 @@ export type RuleScope = 'all' | 'non_terminal' | 'active' | 'terminal' | 'closed
 export interface Finding {
   /** Rule semantics version used to validate acknowledgment evidence. */
   rule_version: string;
-  /** SHA-256 over the full canonical source item, never the bounded excerpt. */
+  /** SHA-256 over the canonical source item and any file-backed rule evidence. */
   source_digest: string;
   /** Acknowledged findings stay in output but do not fail a baseline gate. */
   disposition: 'debt' | 'new';

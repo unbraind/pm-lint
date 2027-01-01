@@ -1,4 +1,4 @@
-import { sourceDigest } from './baseline.ts';
+import { RULE_VERSION, sourceDigest } from './baseline.ts';
 import { RULES } from './rules.ts';
 import type { ItemMetadata, MutationEventPage } from '@unbrained/pm-cli/sdk';
 import type { RuleCode } from './types.ts';
@@ -9,7 +9,7 @@ export const INCREMENTAL_LIMITS = { items: 50000, bytes: 64 * 1024 * 1024, event
 /** Dependencies of a predicate, separate from freshly rendered finding evidence. */
 export interface RuleDependency { fields: readonly (keyof ItemMetadata)[]; global: boolean }
 
-/** Global predicates always run: clock, hierarchy, local references and SDK duplicate clusters. */
+/** Global predicates always run: clock, hierarchy, local references, SDK duplicate clusters, and test files. */
 export const RULE_DEPENDENCIES: Readonly<Record<RuleCode, RuleDependency>> = {
   PML001: { fields: ['title'], global: false },
   PML002: { fields: ['type', 'acceptance_criteria'], global: false },
@@ -21,9 +21,13 @@ export const RULE_DEPENDENCIES: Readonly<Record<RuleCode, RuleDependency>> = {
   PML008: { fields: ['title', 'description', 'notes'], global: false },
   PML009: { fields: [], global: true },
   PML010: { fields: [], global: true },
+  PML011: { fields: ['tests'], global: true },
 };
 
-/** Saved predicate inputs, bounded display excerpts and a ten-bit violation set. */
+const { PML011: _linkedTests, ...previousDependencies } = RULE_DEPENDENCIES;
+const PREVIOUS_RULE_VERSION = sourceDigest({ version: RULE_VERSION, dependencies: previousDependencies });
+
+/** Saved predicate inputs, bounded display excerpts and a rule-indexed violation set. */
 export interface IncrementalItemState { id: string; source_digest: string; inputs: string[]; excerpts: string[]; violations: number }
 /** SDK cursor plus an anchor whose continued existence is checked through the SDK. */
 export interface IncrementalCursor { value: string; item_id: string; version: number; ts: string }
@@ -116,20 +120,21 @@ export function parseIncrementalCheckpoint(value: unknown): IncrementalCheckpoin
     cursor = { value: text(entry.value, 4096), item_id: text(entry.item_id, 4096), version: incrementalInteger(entry.version, Number.MAX_SAFE_INTEGER), ts: text(entry.ts, 64) };
     if (cursor.version === 0 || !Number.isFinite(Date.parse(cursor.ts))) invalid();
   }
+  const ruleCount = row.rule_version === PREVIOUS_RULE_VERSION ? RULES.length - 1 : RULES.length;
   const seen = new Set<string>();
   const items = array(row.items, INCREMENTAL_LIMITS.items).map(/** Rebuild each row from validated primitives; never normalize native item data. */ value => {
     const item = record(value, ['id', 'source_digest', 'inputs', 'excerpts', 'violations']);
     const id = text(item.id, 4096);
     if (seen.has(id)) invalid();
     seen.add(id);
-    const inputs = array(item.inputs, RULES.length).map(/** Empty input digests identify declared global checks. */ value => value === '' ? '' : digest(value));
-    if (inputs.length !== RULES.length) invalid();
-    const excerpts = array(item.excerpts, RULES.length).map(/** Blank excerpts represent absence findings or clean pairs. */ value => {
+    const inputs = array(item.inputs, ruleCount).map(/** Empty input digests identify declared global checks. */ value => value === '' ? '' : digest(value));
+    if (inputs.length !== ruleCount) invalid();
+    const excerpts = array(item.excerpts, ruleCount).map(/** Blank excerpts represent absence findings or clean pairs. */ value => {
       if (typeof value !== 'string' || value.length > 160) invalid();
       return value;
     });
-    if (excerpts.length !== RULES.length) invalid();
-    return { id, source_digest: digest(item.source_digest), inputs, excerpts, violations: incrementalInteger(item.violations, (1 << RULES.length) - 1) };
+    if (excerpts.length !== ruleCount) invalid();
+    return { id, source_digest: digest(item.source_digest), inputs, excerpts, violations: incrementalInteger(item.violations, (1 << ruleCount) - 1) };
   });
   const checkpoint: IncrementalCheckpoint = { owner: row.owner, format: row.format, rule_version: text(row.rule_version, 128), policy_digest: digest(row.policy_digest), source_id: digest(row.source_id), cursor, items, digest: digest(row.digest) };
   const { digest: checksum, ...payload } = checkpoint;

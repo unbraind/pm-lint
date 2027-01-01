@@ -40,7 +40,7 @@ test('host activation exposes lint commands and preserves lint receipt exit stat
   assert.equal(cleanReceipt.summary.PML010.warn, 0);
   const listed = await runRegisteredCommandForTest(activation.commands, { command: 'lint rules', pmRoot });
   const listing = listed.result as RulesResult;
-  assert.equal(listing.count, 10);
+  assert.equal(listing.count, 11);
   assert.equal(listed.handled, true);
   assert.deepEqual(Object.keys(listing.rules[0]), ['code', 'severity', 'scope', 'field', 'description', 'hint', 'settings']);
   assert.equal(listing.rules[0].settings, 'lint.rules.PML001');
@@ -50,7 +50,7 @@ test('host activation exposes lint commands and preserves lint receipt exit stat
 test('the rules command lists every documented rule with its defaults', async () => {
   const listing = await runLintRulesCommand();
   assert.equal(listing.count, listing.rules.length);
-  assert.deepEqual(listing.rules.map(entry => entry.code), ['PML001', 'PML002', 'PML003', 'PML004', 'PML005', 'PML006', 'PML007', 'PML008', 'PML009', 'PML010']);
+  assert.deepEqual(listing.rules.map(entry => entry.code), ['PML001', 'PML002', 'PML003', 'PML004', 'PML005', 'PML006', 'PML007', 'PML008', 'PML009', 'PML010', 'PML011']);
   for (const rule of listing.rules) {
     assert.ok(['info', 'warn', 'error'].includes(rule.severity), `${rule.code} lists a severity`);
     assert.ok(rule.scope.length > 0, `${rule.code} lists a scope`);

@@ -38,7 +38,7 @@ interface CreatedItem {
 }
 
 /** Every stable rule code this package documents, used to disable the whole set. */
-const RULE_CODES = ['PML001', 'PML002', 'PML003', 'PML004', 'PML005', 'PML006', 'PML007', 'PML008', 'PML009', 'PML010'];
+const RULE_CODES = ['PML001', 'PML002', 'PML003', 'PML004', 'PML005', 'PML006', 'PML007', 'PML008', 'PML009', 'PML010', 'PML011'];
 
 /** Isolated consumer environment shared by packed commands and package managers. */
 function consumerEnv(cwd: string, pmRoot: string, home = cwd): NodeJS.ProcessEnv {
@@ -186,7 +186,7 @@ test('packed npm/npx and native Bun/bunx consumers lint a real tracker through t
     } finally { await writeFile(settingsPath, originalSettings); }
     // The rule table read command lists the documented defaults and settings keys.
     const listing = rulesCommand(cwd, runner, prefix, pmRoot);
-    assert.equal(listing.count, 10);
+    assert.equal(listing.count, 11);
     assert.deepEqual(listing.rules.map(row => row.code), RULE_CODES);
     for (const row of listing.rules) {
       assert.ok(row.description.length > 0, `${row.code} lists a description`);

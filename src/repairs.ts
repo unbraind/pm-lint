@@ -84,6 +84,7 @@ const QUESTIONS: Record<RuleCode, string> = {
   PML008: 'What context, constraints or evidence should supplement the title?',
   PML009: 'What blocks this work, and which current item identifies the blocker?',
   PML010: 'How does this work differ from the duplicate candidates, or which item is canonical?',
+  PML011: 'Which existing test file and title demonstrate the intended behavior?',
 };
 
 /** Reuse core import normalization for the two explicitly supported mechanical surfaces. */

@@ -36,10 +36,10 @@ The CLI returns the normal complete lint verdict plus an `incremental` receipt:
 {"mode":"update","changed_items":1,"evaluated":30003,"reused":49997}
 ```
 
-This excerpt omits the full receipt's SDK event/page counts and ten `by_rule`
+This excerpt omits the full receipt's SDK event/page counts and `by_rule`
 rows. The 10,000-item fixture uses all default rules: three applicable global
 checks run for every active item, three title-sensitive local pairs rerun, and
-49,997 local pairs are reused. PML004 and PML009 are out of scope in that fixture.
+49,997 local pairs are reused. PML004 and PML009 are out of scope in that fixture. PML011 was added after this measurement and would evaluate all 10,000 scoped pairs.
 
 Expected refusals throw `IncrementalRefusal` in the SDK; the CLI renders
 `{ok:false, refusal:{code,message,remedy}}` with exit 2. Ordinary findings retain

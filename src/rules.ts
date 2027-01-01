@@ -3,6 +3,7 @@ import type { ItemMetadata } from '@unbrained/pm-cli/sdk';
 import type { RuleCode, RuleScope, Severity } from './types.ts';
 import { DEFAULT_STATUSES } from './statuses.ts';
 import type { LintStatusRegistry } from './statuses.ts';
+import type { LinkedTestInspection } from './linked-tests.ts';
 
 /** Certified tracker context and deterministic rule tuning supplied by the engine. */
 export interface RuleContext {
@@ -11,6 +12,7 @@ export interface RuleContext {
   parameters: Record<string, number>;
   duplicateIds: ReadonlySet<string>;
   statuses?: LintStatusRegistry;
+  linkedTests?: (item: ItemMetadata) => LinkedTestInspection;
 }
 
 /** One stable authoring rule with its documented defaults and static remediation hint. */
@@ -26,6 +28,13 @@ export interface Rule {
   check: (item: ItemMetadata, context: RuleContext) => boolean;
   /** The offending text for a positive check, when the rule flags specific text rather than an absence. */
   excerpt?: (item: ItemMetadata, context: RuleContext) => string | undefined;
+  /** Optional file-backed inspection emitting one row per distinct diagnostic. */
+  inspect?: (item: ItemMetadata, context: RuleContext) => LinkedTestInspection | undefined;
+}
+
+/** Read linked-test evidence through the per-scan project inspector, when available. */
+function inspectLinkedTests(item: ItemMetadata, context: RuleContext): LinkedTestInspection | undefined {
+  return context.linkedTests?.(item);
 }
 
 /** Built-in SDK relationship semantics, including compatibility hierarchy aliases. */
@@ -182,4 +191,5 @@ export const RULES: readonly Rule[] = [
   { code: 'PML008', severity: 'info', scope: 'non_terminal', field: 'description', description: 'Descriptions and notes add context beyond a restatement of the title.', hint: 'Add context, constraints or evidence beyond a repeated title.', check: restatedContext, excerpt: restatedContextText },
   { code: 'PML009', severity: 'error', scope: 'blocked', field: 'blocked_reason', description: 'Blocked items explain the blocker and reference only resolvable local blockers.', hint: 'Explain the blocker and replace missing or self-referencing local blocker links.', check: unresolvedBlocker, excerpt: badBlockerReference },
   { code: 'PML010', severity: 'warn', scope: 'active', field: 'title', description: 'Active titles do not form SDK duplicate clusters.', hint: 'Review the SDK duplicate-title cluster and clarify scope or retain a canonical item.', /** The SDK owns duplicate scoring; this predicate only projects membership. */ check: (item, context) => context.duplicateIds.has(item.id), excerpt: item => item.title },
+  { code: 'PML011', severity: 'warn', scope: 'non_terminal', field: 'tests', description: 'Linked tests name existing files and use filters that match test titles.', hint: 'Update the linked test path or name filter to match current test sources.', /** The project inspector provides all file and name diagnostics for this item. */ check: (item, context) => (inspectLinkedTests(item, context)?.diagnostics.length ?? 0) > 0, inspect: inspectLinkedTests },
 ];
