@@ -83,8 +83,9 @@ is removed, and when snapshot isolation is removed. Restoring each implementatio
 returns the test to green. The third revert exposes SDK cache writes, rather than
 only checking item text.
 
-The development SDK stays pinned to 2026.11.4. The peer/manifest minimum is
-2026.11.2 because repair policy uses the SDK settings-section reader alongside
-the structured planner and semantic preview APIs. Full release checks run in CI through npm on Node 22 and 26 and
+The development SDK stayed pinned to 2026.11.4 for this validation. Repair policy needs
+at least 2026.11.2 for the SDK settings-section reader, the structured planner and the
+semantic preview APIs. The peer/manifest minimum is 2026.11.23 since a command that
+`PmClient.run` starts can wait forever with older versions. Full release checks run in CI through npm on Node 22 and 26 and
 through Bun on Node 26, with the existing 100/100/100/100 and zero-duplication
 thresholds unchanged. CI receipts are linked from the pull request.

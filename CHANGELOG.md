@@ -6,6 +6,10 @@
 
 - Find linked tests that run nothing ([pm-lint-linked-test-names](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/features/pm-lint-linked-test-names.toon))
 
+### Fixed
+
+- Require pm 2026.11.23, because with older versions a command started through the SDK can wait forever ([pm-lint-minimum-pm](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-minimum-pm.toon))
+
 ### Security
 
 - Use a patched glob in the coverage tool ([pm-lint-glob-15](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-glob-15.toon))
