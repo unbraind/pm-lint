@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Name pm 2026.11.23 as the oldest supported version ([pm-lint-minimum-pm](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-minimum-pm.toon))
+- Require pm 2026.11.23, because with older versions a command started through the SDK can wait forever ([pm-lint-minimum-pm](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-minimum-pm.toon))
 
 ### Security
 
