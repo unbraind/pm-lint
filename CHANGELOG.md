@@ -6,6 +6,10 @@
 
 - Find linked tests that run nothing ([pm-lint-linked-test-names](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/features/pm-lint-linked-test-names.toon))
 
+### Security
+
+- Use a patched glob in the coverage tool ([pm-lint-glob-15](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-glob-15.toon))
+
 ### Other
 
 - Profile incremental lint rebuilds on large trackers ([pm-lint-waly](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-waly.toon))
