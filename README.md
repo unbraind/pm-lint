@@ -2,7 +2,7 @@
 
 Lint item titles, acceptance criteria, closure evidence, and related context. Use `pm validate` for structure and references, `pm health` for workspace health, and `pm duplicates` for duplicate discovery.
 
-`@unbrained/pm-lint` is published on npm. It requires Node.js `>=22.18.0` and `@unbrained/pm-cli` `>=2026.11.2`. On Node.js 23 and on 24 before 24.11 it works too, but npm shows an engine warning for `@babel/parser`. It runs through the pm host and has no separate executable. An npm or Bun install makes the SDK available. Activate the extension in each tracker to use `pm lint`.
+`@unbrained/pm-lint` is published on npm. It requires Node.js `>=22.18.0` and `@unbrained/pm-cli` `>=2026.11.23`. On Node.js 23 and on 24 before 24.11 it works too, but npm shows an engine warning for `@babel/parser`. It runs through the pm host and has no separate executable. An npm or Bun install makes the SDK available. Activate the extension in each tracker to use `pm lint`.
 
 ## Install and activate
 

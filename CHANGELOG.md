@@ -6,6 +6,10 @@
 
 - Find linked tests that run nothing ([pm-lint-linked-test-names](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/features/pm-lint-linked-test-names.toon))
 
+### Fixed
+
+- Name pm 2026.11.23 as the oldest supported version ([pm-lint-minimum-pm](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/issues/pm-lint-minimum-pm.toon))
+
 ### Security
 
 - Use a patched glob in the coverage tool ([pm-lint-glob-15](https://github.com/unbraind/pm-lint/blob/main/.agents/pm/chores/pm-lint-glob-15.toon))
