@@ -1,0 +1,21 @@
+id: pm-lint-github-253a36d6af64-210
+title: PML011 falsely warns when Node registers a linked test through an imported module
+description: "GH issue #210: https://github.com/unbraind/pm-lint/issues/210 · author @unbraind · created 2027-01-01T09:36:06Z · updated 2027-01-01T09:36:06Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/pm-lint#210","github_author:unbraind"
+created_at: "2027-01-01T09:36:06Z"
+updated_at: "2027-01-02T07:51:26.697Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2027-01-01T09:36:06Z"
+github_link_only: false
+github_number: 210
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2027-01-01T09:36:06Z"
+github_url: "https://github.com/unbraind/pm-lint/issues/210"
+body: "## Reproduced defect on merged source\n\nOn `ea92c417755b9dc22e89bedd85d19165a14e73ca` (merged #208; package declares 2027.1.1), exact frozen npm dependencies, Node 24.24.0, installed SDK 2026.12.30, PML011 emits an unmatched-title warning for a name that real Node executes. This independently reproduces the [candidate finding on #208](https://github.com/unbraind/pm-lint/pull/208#issuecomment-8274972016) after merge. The four source blobs for title reading, linked inspection, patterns and rules match the earlier tested head. This is merged-source behavior, not a claim that the currently published registry archive includes #208.\n\n## Reproduction\n\n`registered.mjs`:\n```js\nimport test from 'node:test';\ntest('imported registration', () => console.log('IMPORTED_BODY_EXECUTED'));\n```\n\n`a.test.mjs`:\n```js\nimport './registered.mjs';\nimport test from 'node:test';\ntest('local registration', () => console.log('LOCAL_BODY_EXECUTED'));\n```\n\nCreate a Task in an isolated real SDK tracker and link `node --test --test-reporter=spec --test-name-pattern='imported registration' a.test.mjs` (project scope). Run `lintItems(client, pmRoot, { rule: ['PML011'], id: [item.id] }, undefined, root)` and separately run the exact Node command from the project directory.\n\n| Filter | Actual PML011 | Actual Node 24.24 |\n| --- | --- | --- |\n| imported registration | **warning**, \"No test title matches in a.test.mjs. Closest title is local registration\" | exit 0, `IMPORTED_BODY_EXECUTED`, one passed test |\n| local registration | no warning | exit 0, `LOCAL_BODY_EXECUTED`, one passed test |\n| never registered | warning | exit 0, file placeholder only, no body marker |\n\n## Expected / impact\n\nThe rule's documented behavior is to stay silent when relevant evidence cannot be established. A named file can execute registrations originating in another module; locally parsed titles alone do not prove the linked command selects no test. False warnings can waste repair/acknowledgment work and make warning-sensitive gates misleading. The valid local match and simple stale-filter detection must remain correct.\n\n## Acceptance criteria\n\n- Add a real Node runner regression using the imported registration and an independent local positive and no-match control; verify the body marker, not just exit status.\n- If registration imports are not resolved confidently, abstain from a definite unmatched-title warning for that invocation (or provide an explicitly different uncertainty signal). A bounded static import resolver is optional; do not execute project code in lint or traverse arbitrary external paths. Keep appropriate scope, symlink, size and incremental source-invalidation protections.\n- Preserve the existing conclusive stale/missing-file cases and verify incremental behavior remains equivalent to full lint. If imported dependencies are inspected, include their source revisions in the observation digest.\n\nRelated feature: [`pm-lint-linked-test-names`](https://github.com/unbraind/pm-lint/blob/ea92c417755b9dc22e89bedd85d19165a14e73ca/.agents/pm/features/pm-lint-linked-test-names.toon), #208 and core [#1960](https://github.com/unbraind/pm-cli/issues/1960). No production trackers, external services or original files were modified during verification."
